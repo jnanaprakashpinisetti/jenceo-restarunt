@@ -50,6 +50,12 @@ export function AuthProvider({ children }) {
     if (!database) throw new Error("Firebase Realtime Database is not configured. Check VITE_FIREBASE_DATABASE_URL.");
 
     const { profile, profileKey } = await loadProfile(firebaseUser);
+    if (profile?.email && String(profile.email).trim().toLowerCase() !== String(firebaseUser.email || "").trim().toLowerCase()) {
+      setAuthError("This database profile UID is linked to a different email address than the signed-in Firebase account. Ask the Super Admin to correct the UID/email mapping.");
+      setUser(null);
+      await signOut(auth);
+      return;
+    }
     if (!profile) {
       if (isBootstrapAccount(firebaseUser)) {
         // Login.jsx performs the one-time, email-restricted bootstrap write.

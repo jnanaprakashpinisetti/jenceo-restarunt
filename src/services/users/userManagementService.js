@@ -70,6 +70,7 @@ async function reserveStaffId(role) {
 export async function bootstrapCurrentUserAsSuperAdmin() {
   requireDatabase();
   if (!auth?.currentUser) throw new Error("Sign in with the designated bootstrap account first.");
+
   const configuredEmail = String(import.meta.env.VITE_BOOTSTRAP_SUPER_ADMIN_EMAIL || "").trim().toLowerCase();
   const signedInEmail = String(auth.currentUser.email || "").trim().toLowerCase();
   if (!configuredEmail || signedInEmail !== configuredEmail) {
@@ -77,37 +78,26 @@ export async function bootstrapCurrentUserAsSuperAdmin() {
   }
 
   const uid = auth.currentUser.uid;
+  const claimRef = ref(database, databasePath("Bootstrap", "superAdminUid"));
+
+  // The transaction is the single source of truth for first-admin ownership.
+  // It avoids a collection-wide Users read, which should not be granted to a
+  // not-yet-provisioned account under least-privilege database rules.
+  const claim = await runTransaction(
+    claimRef,
+    (current) => current == null || current === uid ? uid : undefined
+  );
+  if (!claim.committed || claim.snapshot.val() !== uid) {
+    throw new Error("Initial Super Admin bootstrap has already been claimed by another Firebase account.");
+  }
+
   const profileRef = ref(database, databasePath("Users", uid));
   const existingSnapshot = await get(profileRef);
-  let existing = existingSnapshot.exists() ? existingSnapshot.val() : null;
-  let legacyProfileKey = null;
-  if (!existing) {
-    const legacySnapshot = await get(query(
-      ref(database, databasePath("Users")),
-      orderByChild("email"),
-      equalTo(signedInEmail)
-    ));
-    if (legacySnapshot.exists()) {
-      const [legacyKey, legacyProfile] = Object.entries(legacySnapshot.val())[0];
-      legacyProfileKey = legacyKey;
-      existing = legacyProfile;
-    }
-  }
-  if (normalizeRoleId(existing?.role) === ROLES.SUPER_ADMIN && existingSnapshot.exists()) return existing;
+  const existing = existingSnapshot.exists() ? existingSnapshot.val() : null;
 
-  const usersSnapshot = await get(ref(database, databasePath("Users")));
-  const competingSuperAdmin = usersSnapshot.exists() && Object.entries(usersSnapshot.val()).some(([key, profile]) =>
-    key !== uid && key !== legacyProfileKey && (
-      normalizeRoleId(profile?.role) === ROLES.SUPER_ADMIN ||
-      (Array.isArray(profile?.roles) && profile.roles.some((role) => normalizeRoleId(role) === ROLES.SUPER_ADMIN))
-    )
-  );
-  if (competingSuperAdmin) throw new Error("A different Super Admin already exists. The designated bootstrap account cannot replace that account.");
-
-  const claimRef = ref(database, databasePath("Bootstrap", "superAdminUid"));
-  const claim = await runTransaction(claimRef, (current) => current == null || current === uid ? uid : undefined);
-  if (!claim.committed || claim.snapshot.val() !== uid) {
-    throw new Error("Initial Super Admin bootstrap has already been claimed by another account.");
+  if (existing && normalizeRoleId(existing.role) === ROLES.SUPER_ADMIN &&
+      String(existing.email || "").trim().toLowerCase() === signedInEmail) {
+    return existing;
   }
 
   const username = normalizeUsername(existing?.username || signedInEmail.split("@")[0]);
@@ -118,10 +108,13 @@ export async function bootstrapCurrentUserAsSuperAdmin() {
     staffId: existing?.staffId || "SA-01",
     username,
     email: signedInEmail,
-    displayName: existing?.displayName || existing?.name || auth.currentUser.displayName || username.replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    displayName: existing?.displayName || existing?.name ||
+      auth.currentUser.displayName ||
+      username.replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
     role: ROLES.SUPER_ADMIN,
     roles: null,
-    status: existing?.status || "active",
+    status: "active",
+    active: true,
     superiorUid: null,
     accessStartsAt: null,
     accessExpiresAt: null,
@@ -130,18 +123,24 @@ export async function bootstrapCurrentUserAsSuperAdmin() {
     createdBy: existing?.createdBy || uid,
     updatedAt: now,
     updatedBy: uid,
-    schemaVersion: 3,
+    schemaVersion: 4,
     bootstrapAccount: true,
   };
+
+  const updates = {};
+  updates[databasePath("Users", uid)] = profile;
+  updates[databasePath("Indexes", "usernames", username)] = {
+    uid,
+    email: signedInEmail,
+  };
+
   try {
-    const updates = {};
-    updates[databasePath("Users", uid)] = profile;
-    if (legacyProfileKey && legacyProfileKey !== uid) updates[databasePath("Users", legacyProfileKey)] = null;
-    updates[databasePath("Indexes", "usernames", username)] = { uid, email: signedInEmail };
     await update(ref(database), updates);
     return profile;
   } catch (error) {
-    throw new Error(`Super Admin profile could not be created or repaired: ${error?.message || "Database write failed"}. Check the bootstrap Realtime Database Rules.`);
+    throw new Error(
+      `Super Admin profile could not be created. Check Restaurant-Admin Realtime Database rules: ${error?.message || "Database write failed"}`
+    );
   }
 }
 
