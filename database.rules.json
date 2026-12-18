@@ -42,6 +42,59 @@
             ".write": "auth != null && (root.child('JenCeo-DataBase/Users/' + root.child('JenCeo-DataBase/authentication/users/' + auth.uid + '/dbId').val() + '/role').val() === 'admin' || root.child('JenCeo-DataBase/authentication/admins/' + auth.uid).val() === true || root.child('authentication/admins/' + auth.uid).val() === true || root.child('JenCeo-DataBase/authentication/users/' + auth.uid + '/dbId').val() === $dbId)"
           }
         }
+      },
+      "Restaurant-Admin": {
+        "Admin": {
+          "Bootstrap": {
+            "superAdminUid": {
+              ".read": "auth != null && auth.token.email === 'prakash@gmail.com'",
+              ".write": "auth != null && auth.token.email === 'prakash@gmail.com' && (!data.exists() || data.val() === auth.uid) && newData.val() === auth.uid"
+            }
+          },
+          "Users": {
+            ".read": "auth != null && (root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('role').val() === 'ADMIN')",
+            "$uid": {
+              ".read": "auth != null && (auth.uid === $uid || root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('role').val() === 'ADMIN')",
+              ".write": "auth != null && ((auth.uid === $uid && auth.token.email === 'prakash@gmail.com' && (!root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Bootstrap/superAdminUid').exists() || root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Bootstrap/superAdminUid').val() === auth.uid)) || root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('role').val() === 'ADMIN')"
+            }
+          },
+          "Roles": {
+            ".read": "auth != null && root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('status').val() === 'active'",
+            ".write": "auth != null && root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('role').val() === 'SUPER_ADMIN'"
+          },
+          "Indexes": {
+            "usernames": {
+              ".read": "auth != null",
+              "$username": {
+                ".write": "auth != null && auth.token.email === 'prakash@gmail.com' && root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Bootstrap/superAdminUid').val() === auth.uid || (auth != null && root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('role').val() === 'SUPER_ADMIN')"
+              }
+            }
+          },
+          "Sequences": {
+            ".read": "auth != null && root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('status').val() === 'active'",
+            ".write": "auth != null && root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('status').val() === 'active'"
+          }
+        },
+        "Authentication": {
+          "LoginLogs": {
+            ".read": "auth != null && (root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('role').val() === 'ADMIN')",
+            "$logId": {
+              ".write": "auth != null && newData.child('uid').val() === auth.uid"
+            }
+          }
+        },
+        "ActivityLogs": {
+          "AuditLogs": {
+            ".read": "auth != null && (root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('role').val() === 'ADMIN')",
+            "$logId": {
+              ".write": "auth != null && newData.child('actorId').val() === auth.uid"
+            }
+          }
+        },
+        "BusinessData": {
+          ".read": "auth != null && root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('status').val() === 'active'",
+          ".write": "auth != null && root.child('JenCeo-DataBase/Restaurant-Admin/Admin/Users').child(auth.uid).child('status').val() === 'active'"
+        }
       }
     }
   }
