@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "JenCeo-Admin": {
+      "Restarunt": {
+        "Admin": {
+          "AuditLogs": {
+            ".indexOn": ["entityId"]
+          }
+        }
+      }
+    }
+  }
+}

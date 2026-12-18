@@ -1,0 +1,161 @@
+@use "../abstracts/variables"as *;
+@use "sass:color";
+
+.admin-tabs {
+    display: flex;
+    gap: 4px;
+    overflow: auto;
+    border-bottom: 1px solid $border
+}
+
+.admin-tab {
+    flex: 0 0 auto;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 10px 14px;
+    background: transparent;
+    color: $text-muted
+}
+
+.admin-tab.is-active {
+    color: $text;
+    border-bottom-color: $primary
+}
+
+.admin-accordion {
+    border: 1px solid $border;
+    border-radius: 8px;
+    overflow: hidden
+}
+
+.admin-accordion__item+.admin-accordion__item {
+    border-top: 1px solid $border
+}
+
+.admin-accordion__trigger {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    border: 0;
+    background: $surface;
+    color: $text;
+    text-align: left
+}
+
+.admin-accordion__body {
+    padding: 16px;
+    background: $surface-alt
+}
+
+.admin-dropdown {
+    position: relative;
+    display: inline-block
+}
+
+.admin-dropdown__trigger {
+    border: 0;
+    background: transparent;
+    color: inherit
+}
+
+.admin-dropdown__menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    min-width: 190px;
+    padding: 5px;
+    background: $surface-alt;
+    border: 1px solid $border;
+    border-radius: 7px;
+    box-shadow: $shadow-md
+}
+
+.admin-dropdown__menu.is-end {
+    left: auto;
+    right: 0
+}
+
+.admin-dropdown__menu button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: $text;
+    text-align: left
+}
+
+.admin-dropdown__menu button:hover {
+    background: $surface
+}
+
+.admin-dropdown__menu button.is-danger {
+    color: #FF8D98
+}
+
+.admin-dropdown__menu hr {
+    border-color: $border
+}
+
+.admin-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 8px;
+    color: $text-muted;
+    font-size: 12px
+}
+
+.admin-breadcrumb li {
+    display: flex;
+    gap: 8px
+}
+
+.admin-breadcrumb a {
+    color: color.adjust($primary, $lightness: 15%);
+    text-decoration: none
+}
+
+
+.admin-sidebar {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.admin-sidebar__nav { min-height: 0; overflow-y: auto; }
+.admin-sidebar__group { margin: 2px 0; }
+.admin-sidebar__group-trigger {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 10px; border: 0; border-radius: 6px;
+  background: transparent; color: $text-muted; text-align: left;
+  font: inherit; font-size: 13px; cursor: pointer;
+}
+.admin-sidebar__group-trigger:hover,
+.admin-sidebar__group.is-expanded > .admin-sidebar__group-trigger {
+  background: $surface-alt; color: $text;
+}
+.admin-sidebar__group-trigger > i:first-child { width: 18px; text-align: center; }
+.admin-sidebar__group-trigger > span { flex: 1; }
+.admin-sidebar__chevron { font-size: 10px; }
+.admin-sidebar__submenu { padding: 2px 0 5px 15px; }
+.admin-sidebar__link { gap: 10px; }
+.admin-sidebar__link > i { width: 16px; text-align: center; }
+.admin-sidebar__link.is-active { background: $primary-soft; color: $white; }
+.admin-development-state {
+  display: grid; justify-items: center; text-align: center;
+  gap: 10px; padding: 64px 20px; margin: 18px 0;
+  background: $surface; border: 1px solid $border; border-radius: 12px;
+}
+.admin-development-state__icon {
+  display: grid; place-items: center; width: 58px; height: 58px;
+  border-radius: 50%; background: $primary-soft; color: $primary;
+  font-size: 25px;
+}
+.admin-development-state h2 { margin: 6px 0 0; font-size: 20px; color: $text; }
+.admin-development-state p { margin: 0; color: $text-muted; font-size: 14px; }

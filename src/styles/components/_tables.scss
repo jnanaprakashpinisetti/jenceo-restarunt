@@ -1,0 +1,62 @@
+@use "../abstracts/variables"as *;
+
+.admin-table-wrap {
+    width: 100%;
+    overflow: auto;
+    border: 1px solid $border;
+    border-radius: 8px
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: $text;
+    background: $surface;
+    font-size: 13px
+}
+
+.admin-table th {
+    background: $surface-alt;
+    color: $text;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: left
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 11px 13px;
+    border-bottom: 1px solid $border;
+    vertical-align: middle
+}
+
+.admin-table tbody tr:hover {
+    background: rgba(255, 255, 255, .025)
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: 0
+}
+
+.admin-table__empty {
+    text-align: center;
+    color: $text-muted;
+    padding: 28px !important
+}
+
+.admin-table__clickable {
+    cursor: pointer
+}
+
+.admin-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px
+}
+
+.admin-table__sort{padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;text-align:left;cursor:pointer}
+.admin-table__sort:hover{color:var(--bs-primary)}
