@@ -1,0 +1,158 @@
+@use "../abstracts/variables"as *;
+@use "sass:color";
+
+.admin-alert {
+    display: flex;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 7px;
+    border: 1px solid $border;
+    background: $surface-alt;
+    color: $text
+}
+
+.admin-alert--success {
+    border-color: rgba($success, .55);
+    background: rgba($success, .12)
+}
+
+.admin-alert--danger {
+    border-color: rgba($danger, .55);
+    background: rgba($danger, .12)
+}
+
+.admin-alert--warning {
+    border-color: rgba($accent, .55);
+    background: rgba($accent, .1)
+}
+
+.admin-alert--info {
+    border-color: rgba($info, .55);
+    background: rgba($info, .12)
+}
+
+.admin-alert__close {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 20px
+}
+
+.admin-spinner {
+    width: 22px;
+    height: 22px;
+    border: 3px solid rgba(255, 255, 255, .18);
+    border-top-color: $primary;
+    border-radius: 50%;
+    animation: admin-spin .75s linear infinite
+}
+
+@keyframes admin-spin {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+.admin-loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px;
+    color: $text-muted
+}
+
+.admin-loader--full {
+    min-height: 70vh
+}
+
+.admin-toast {
+    min-width: 260px;
+    max-width: 420px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 1px solid $border;
+    background: $surface-alt;
+    color: $text;
+    box-shadow: $shadow-md
+}
+
+.admin-toast button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 18px
+}
+
+.admin-skeleton {
+    background: linear-gradient(90deg, $surface-alt 25%, color.adjust($surface-alt, $lightness: 6%) 37%, $surface-alt 63%);
+    background-size: 400% 100%;
+    animation: admin-shimmer 1.4s ease infinite;
+    border-radius: 5px
+}
+
+@keyframes admin-shimmer {
+    0% {
+        background-position: 100% 0
+    }
+
+    100% {
+        background-position: 0 0
+    }
+}
+
+.admin-progress {
+    height: 8px;
+    background: $surface-alt;
+    border-radius: 20px;
+    overflow: hidden
+}
+
+.admin-progress__bar {
+    height: 100%;
+    background: $primary;
+    border-radius: inherit
+}
+
+.admin-progress__bar--success {
+    background: $success
+}
+
+.admin-progress__bar--warning {
+    background: $accent
+}
+
+.admin-progress__bar--danger {
+    background: $danger
+}
+
+.admin-empty-state {
+    text-align: center;
+    padding: 20px 8px;
+    color: $text-muted
+}
+
+.admin-empty-state>i {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 8px
+}
+
+.admin-error-state {
+    text-align: center;
+    padding: 48px 12px
+}
+
+.admin-error-state>i {
+    font-size: 32px;
+    color: $accent
+}
+
+.admin-error-state h3 {
+    font-size: 18px;
+    margin: 12px 0 6px
+}
+
+.admin-error-state p {
+    color: $text-muted
+}

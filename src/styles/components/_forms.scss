@@ -1,0 +1,178 @@
+@use "../abstracts/variables"as *;
+@use "sass:color";
+
+.admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0
+}
+
+.admin-label {
+    color: #18aee7;
+    font-size: 13px;
+    font-weight: 500
+}
+
+.admin-required {
+    color: $danger;
+    margin-left: 3px
+}
+
+.admin-control,
+.admin-select {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 11px;
+    color: #78aabd;
+    background: $modal-input;
+    border: 1px solid $modal-border;
+    border-radius: 6px;
+    font: inherit;
+
+    &::placeholder {
+        color: color.adjust($text-muted, $lightness: -12%)
+    }
+
+    &:focus {
+        outline: 0;
+        border-color: #0e6688;
+    }
+
+    &:disabled {
+        opacity: .6;
+        cursor: not-allowed
+    }
+
+    &[aria-invalid=true] {
+        border-color: $danger
+    }
+}
+
+.admin-control--sm,
+.admin-select--sm {
+    min-height: 32px;
+    padding: 5px 9px
+}
+
+.admin-control--lg,
+.admin-select--lg {
+    min-height: 44px;
+    padding: 10px 13px
+}
+
+.admin-help {
+    color: $text-muted;
+    font-size: 12px
+}
+
+.admin-error {
+    color: color.adjust($danger, $lightness: 12%);
+    font-size: 12px
+}
+
+.admin-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: $text;
+    cursor: pointer
+}
+
+.admin-check input {
+    accent-color: $primary;
+    width: 16px;
+    height: 16px
+}
+
+.admin-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px
+}
+
+.admin-file-drop {
+    border: 1px dashed $modal-border;
+    border-radius: 8px;
+    padding: 18px;
+    background: $modal-input;
+    text-align: center;
+    color: $text-muted
+}
+
+.admin-switch .form-check-input {
+    background-color: $surface-alt;
+    border-color: $modal-border
+}
+
+.admin-switch .form-check-input:checked {
+    background-color: $primary;
+    border-color: $primary
+}
+
+.admin-form-section {
+    padding: 16px 0;
+    border-bottom: 1px solid $border
+}
+
+.admin-form-section:last-child {
+    border-bottom: 0
+}
+
+.admin-search {
+    position: relative;
+    min-width: 220px
+}
+
+.admin-search>i {
+    position: absolute;
+    left: 11px;
+    top: 11px;
+    color: $text-muted
+}
+
+.admin-search input {
+    padding-left: 34px;
+    padding-right: 34px
+}
+
+.admin-search button {
+    position: absolute;
+    right: 8px;
+    top: 5px;
+    border: 0;
+    background: transparent;
+    color: $text
+}
+
+.admin-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px
+}
+
+
+/* Screenshot-aligned form section hierarchy: dark surface, cyan headings,
+   muted blue input text and consistent responsive spacing. */
+.admin-form-title {
+    color: #18aee7;
+    font-size: clamp(1.25rem, 2vw, 1.8rem);
+    font-weight: 650;
+    text-align: center;
+    margin: 0 0 1.25rem;
+}
+.admin-form-section__title {
+    color: #18aee7;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 1rem;
+}
+.admin-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+}
+@media (max-width: 767px) {
+    .admin-form-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,31 @@
+@use "variables"as *;
+
+@mixin responsive($breakpoint) {
+    @if $breakpoint==mobile {
+        @media(max-width:$mobile-breakpoint) {
+            @content;
+        }
+    }
+
+    @else if $breakpoint==desktop {
+        @media(min-width:$desktop-breakpoint) {
+            @content;
+        }
+    }
+
+    @else {
+        @warn "Unknown breakpoint: #{$breakpoint}";
+    }
+}
+
+@mixin focus-ring {
+    outline: 0;
+    box-shadow: 0 0 0 .2rem rgba($primary, .28);
+}
+
+@mixin surface($padding:16px) {
+    background: $surface;
+    border: 1px solid $border;
+    border-radius: 8px;
+    padding: $padding;
+}

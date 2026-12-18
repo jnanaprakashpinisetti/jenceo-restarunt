@@ -1,0 +1,121 @@
+@use "../abstracts/variables"as *;
+
+.admin-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgba(0, 0, 0, .85)
+}
+
+.admin-modal {
+    width: min(100%, 620px);
+    max-height: calc(100vh - 36px);
+    display: flex;
+    flex-direction: column;
+    background: $modal-bg;
+    color: $text;
+    border: 1px solid $modal-border;
+    border-radius: 10px;
+    box-shadow: $shadow-md;
+    overflow: hidden
+}
+
+.admin-modal--sm {
+    max-width: 420px
+}
+
+.admin-modal--lg {
+    max-width: 860px
+}
+
+.admin-modal--xl {
+    max-width: 1100px
+}
+
+.admin-modal__header,
+.admin-modal__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid $modal-border
+}
+
+.admin-modal__footer {
+    justify-content: flex-end;
+    border-bottom: 0;
+    border-top: 1px solid $modal-border
+}
+
+.admin-modal__body {
+    padding: 18px;
+    overflow: auto
+}
+
+.admin-modal__close {
+    border: 0;
+    background: transparent;
+    color: $text-muted;
+    font-size: 22px;
+    cursor: pointer
+}
+
+.admin-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1045;
+    background: rgba(0, 0, 0, .62)
+}
+
+.admin-drawer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    max-width: 100vw;
+    background: $modal-bg;
+    border: 1px solid $modal-border;
+    box-shadow: $shadow-md
+}
+
+.admin-drawer--end {
+    right: 0
+}
+
+.admin-drawer--start {
+    left: 0
+}
+
+.admin-drawer__header,
+.admin-drawer__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid $modal-border
+}
+
+.admin-drawer__footer {
+    border-top: 1px solid $modal-border;
+    border-bottom: 0;
+    justify-content: flex-end
+}
+
+.admin-drawer__body {
+    padding: 18px;
+    overflow: auto
+}
+
+
+.admin-modal--full { width: min(98vw, 1800px); max-width: 1800px; }
+.admin-modal--xl { width: min(96vw, 1600px); max-width: 1600px; }
+.admin-modal__header h2 { color: $primary; }
+.admin-modal__body .text-success { color: #20b879 !important; }
+.admin-modal__body .text-danger { color: #ef6262 !important; }
+.admin-modal__body .text-warning { color: #e7ad38 !important; }
+.admin-modal__body .text-info { color: #46b9e8 !important; }
