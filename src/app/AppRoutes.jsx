@@ -8,35 +8,19 @@ import { PrivateRoutes } from "../routes/PrivateRoutes";
 import Login from "../pages/auth/Login";
 import ForgotPassword from "../pages/auth/ForgotPassword";
 import ResetPassword from "../pages/auth/ResetPassword";
-import DashboardPage from "../pages/Dashboard/DashboardPage";
 import NotFoundPage from "../pages/misc/NotFoundPage";
-import AdminPage from "../pages/Admin/AdminPage";
-import ApprovalsPage from "../pages/Approvals/ApprovalsPage";
-import ReportsPage from "../pages/Reports/ReportsPage";
-import LoginTrackerPage from "../pages/LoginTracker/LoginTrackerPage";
-import EmployeesPage from "../pages/Employees/EmployeesPage";
-import AttendancePage from "../pages/Attendance/AttendancePage";
-import EventsPage from "../pages/Events/EventsPage";
-import AssetsPage from "../pages/Assets/AssetsPage";
-import TasksPage from "../pages/Tasks/TasksPage";
-import WebsitePage from "../pages/Website/WebsitePage";
-import ModuleWorkspacePage from "../pages/ModuleWorkspace/ModuleWorkspacePage";
 import { NAVIGATION_ITEMS } from "../navigation/navigationConfig";
+
+// Each module has a descriptive *Page.jsx entry file and its own components folder.
+const modulePages = import.meta.glob(
+  "../pages/RestaurantModules/**/*Page.jsx",
+  { eager: true, import: "default" }
+);
+
 function AppRouteContent() {
   const { user, loading } = useAuth();
   if (loading) return <Loader label="Preparing your workspace..." fullPage />;
-  const implemented = {
-    "/dashboard": <DashboardPage />,
-    "/admin": <AdminPage />,
-    "/reports": <ReportsPage />,
-    "/login-tracker": <LoginTrackerPage />,
-    "/people/employees": <EmployeesPage />,
-    "/people/attendance": <AttendancePage />,
-    "/events": <EventsPage />,
-    "/assets": <AssetsPage />,
-    "/operations/tasks": <TasksPage />,
-    "/website": <WebsitePage />,
-  };
+
   return (
     <Suspense fallback={<Loader fullPage />}>
       <Routes>
@@ -48,14 +32,16 @@ function AppRouteContent() {
         <Route element={<ProtectedRoute />}>
           <Route element={<PrivateRoutes />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            {NAVIGATION_ITEMS.map((item) => (
-              <Route
-                key={item.id}
-                path={item.path}
-                element={implemented[item.path] || <ModuleWorkspacePage />}
-              />
-            ))}
-            <Route path="/approvals" element={<ApprovalsPage />} />
+            {NAVIGATION_ITEMS.map((item) => {
+              const Page = modulePages[`../pages/RestaurantModules/${item.pageFolder}/${item.pageComponent}`];
+              return (
+                <Route
+                  key={item.id}
+                  path={item.path}
+                  element={Page ? <Page /> : <NotFoundPage />}
+                />
+              );
+            })}
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />
@@ -63,6 +49,7 @@ function AppRouteContent() {
     </Suspense>
   );
 }
+
 export default function AppRoutes() {
   return <AppRouteContent />;
 }
