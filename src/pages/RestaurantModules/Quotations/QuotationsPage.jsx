@@ -11,7 +11,7 @@ import QuotationDetails from "./components/QuotationDetails";
 import {
   createQuotation,
   getQuotations,
-  softDeleteQuotation,
+  moveQuotationToOld,
   updateQuotation,
 } from "./services/quotationService";
 import {
@@ -30,6 +30,8 @@ export default function QuotationsPage() {
   const [notice, setNotice] = useState("");
   const [modal, setModal] = useState("");
   const [active, setActive] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleteReason, setDeleteReason] = useState("");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All Status");
   const [dateFilter, setDateFilter] = useState("All Dates");
@@ -134,19 +136,30 @@ export default function QuotationsPage() {
       setSaving(false);
     }
   };
-  const remove = async (quotation) => {
-    if (
-      !window.confirm(
-        `Delete ${quotation.quotationId}? This will archive it as a soft deletion.`
-      )
-    )
+  const remove = (quotation) => {
+    setPendingDelete(quotation);
+    setDeleteReason("");
+    setModal("delete");
+  };
+  const confirmDelete = async () => {
+    if (!pendingDelete) return;
+    if (!deleteReason.trim()) {
+      setError("Please enter a reason for moving this quotation to Old Quotations.");
       return;
+    }
+    setSaving(true);
+    setError("");
     try {
-      await softDeleteQuotation(quotation.key, user);
-      setNotice("Quotation archived.");
+      await moveQuotationToOld(pendingDelete.key, user, deleteReason, pendingDelete);
+      setModal("");
+      setPendingDelete(null);
+      setDeleteReason("");
+      setNotice("Quotation moved to Old Quotations.");
       await refresh();
     } catch (e) {
-      setError(e.message || "Could not delete quotation.");
+      setError(e.message || "Could not move quotation to Old Quotations.");
+    } finally {
+      setSaving(false);
     }
   };
   const showDetails = (quotation) => {
@@ -169,16 +182,10 @@ export default function QuotationsPage() {
   };
   return (
     <PageContainer>
-      <PageHeader
-        title="Quotations"
-        subtitle="Create, manage and share customer catering quotations."
-      />
+      
       <div className="quotation-page">
-        <div className="quote-toolbar">
-          <div>
-            <h2>Quotation register</h2>
-            <p>Manage customer enquiries, event menus and pricing.</p>
-          </div>
+        <div className="quote-toolbar justify-content-center">
+          
           <button className="btn btn-warning btn-lg" onClick={openNew}>
             ＋ New Quotation
           </button>
@@ -336,10 +343,10 @@ export default function QuotationsPage() {
         open={modal === "form"}
         onClose={() => !saving && setModal("")}
         title={
-          active?.key ? `Edit ${active.quotationId}` : "Create new quotation"
+          active?.key ? `Edit ${active.quotationId}` : "Create New Quotation"
         }
         size="md"
-        closeOnBackdrop={!saving}
+        closeOnBackdrop={false} closeOnEscape={false}
       >
         <QuotationForm
           key={active?.key || "new-quotation"}
@@ -371,6 +378,25 @@ export default function QuotationsPage() {
             </button>
           </div>
         )}
+      </Modal>
+      <Modal
+        open={modal === "delete"}
+        onClose={() => !saving && setModal("")}
+        title={`Move ${pendingDelete?.quotationId || "quotation"} to Old Quotations`}
+        size="md"
+        closeOnBackdrop={false}
+        closeOnEscape={false}
+      >
+        <div className="quotation-form">
+          <p className="text-muted">This quotation will be moved out of the active list and retained in Old Quotations with the reason and user details.</p>
+          <label className="form-label quote-field">Reason for deletion / archive <span className="text-danger">*</span>
+            <textarea className="form-control" rows="4" value={deleteReason} onChange={(event) => setDeleteReason(event.target.value)} placeholder="Enter the reason…" />
+          </label>
+          <div className="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" className="btn btn-outline-secondary" disabled={saving} onClick={() => setModal("")}>Cancel</button>
+            <button type="button" className="btn btn-danger" disabled={saving || !deleteReason.trim()} onClick={confirmDelete}>{saving ? "Moving…" : "Confirm & Move"}</button>
+          </div>
+        </div>
       </Modal>
     </PageContainer>
   );

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import defaultUserIcon from "../../../assets/user_icon.svg";
+import defaultUserIcon from "../../../assets/images/user_icon.svg";
 
 export default function Avatar({ src, name = "", size = 36, className = "" }) {
   const [failed, setFailed] = useState(false);

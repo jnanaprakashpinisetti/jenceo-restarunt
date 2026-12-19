@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { PERMISSIONS, PERMISSION_GROUPS } from "../../authorization/permissions";
 import { ROLES, ROLE_LABELS, ROLE_LEVELS, normalizeRoleId } from "../../authorization/roles";
 import { DEFAULT_ROLE_PERMISSIONS } from "../../authorization/permissionService";
-import defaultUserPhoto from "../../assets/user_icon.svg";
+import defaultUserPhoto from "../../assets/images/user_icon.svg";
 import { useAuth } from "../../hooks/useAuth";
 import { usePermissions } from "../../hooks/usePermissions";
 import {
