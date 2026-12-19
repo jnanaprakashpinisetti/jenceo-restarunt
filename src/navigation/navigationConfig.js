@@ -103,6 +103,16 @@ export const NAVIGATION = [
         "pageFolder": "Quotations"
       },
       {
+        "id": "old-quotations",
+        "label": "Old Quot",
+        "path": "/sales/old-quotations",
+        "icon": "bi-archive",
+        "purpose": "Review deleted, archived and withdrawn quotations with archive reasons.",
+        "pageKey": "old-quotations",
+        "pageComponent": "OldQuotationsPage.jsx",
+        "pageFolder": "OldQuotations"
+      },
+      {
         "id": "invoices",
         "label": "Invoices",
         "path": "/sales/invoices",
