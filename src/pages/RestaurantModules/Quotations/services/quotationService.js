@@ -18,7 +18,7 @@ export async function getQuotations() {
 async function nextQuotationId(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const year = String(date.getFullYear()).slice(-2);
-  const sequencePath = databasePath("QuotationSequences", `${year}-${month}`);
+  const sequencePath = databasePath("Quotations/Sequences", `${year}-${month}`);
   const transaction = await runTransaction(ref(database, sequencePath), (current) => (Number(current) || 0) + 1);
   if (!transaction.committed) throw new Error("Could not reserve a quotation number. Please try again.");
   const sequence = Number(transaction.snapshot.val());

@@ -1,43 +1,377 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { PageContainer, PageHeader } from "../../../components/componentRegistry";
+import {
+  PageContainer,
+  PageHeader,
+} from "../../../components/componentRegistry";
 import Modal from "../../../components/common/Modal/Modal";
 import { useAuth } from "../../../hooks/useAuth";
 import QuotationForm from "./components/QuotationForm";
 import QuotationTable from "./components/QuotationTable";
 import QuotationDetails from "./components/QuotationDetails";
-import { createQuotation, getQuotations, softDeleteQuotation, updateQuotation } from "./services/quotationService";
-import { downloadQuotationHtml, printQuotation } from "./services/quotationExportService";
+import {
+  createQuotation,
+  getQuotations,
+  softDeleteQuotation,
+  updateQuotation,
+} from "./services/quotationService";
+import {
+  downloadQuotationHtml,
+  printQuotation,
+} from "./services/quotationExportService";
 import { localDate } from "./utils/quotationHelpers";
 import "./QuotationsPage.scss";
 
 export default function QuotationsPage() {
   const { user } = useAuth();
-  const [rows, setRows] = useState([]); const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(""); const [notice, setNotice] = useState(""); const [modal, setModal] = useState("");
-  const [active, setActive] = useState(null); const [search, setSearch] = useState(""); const [status, setStatus] = useState("All Status"); const [dateFilter, setDateFilter] = useState("All Dates"); const [sort, setSort] = useState("newest"); const [pageSize, setPageSize] = useState(10); const [page, setPage] = useState(1);
-  const refresh = useCallback(async () => { setLoading(true); setError(""); try { setRows(await getQuotations()); } catch (e) { setError(e.message || "Unable to load quotations."); } finally { setLoading(false); } }, []);
-  useEffect(() => { refresh(); }, [refresh]);
-  const dateCounts = useMemo(() => { const today = localDate(); const tomorrowDate = new Date(); tomorrowDate.setDate(tomorrowDate.getDate() + 1); const tomorrow = localDate(tomorrowDate); const activeRows = rows.filter((q) => !["Confirm", "Fail"].includes(q.status)); return { overdue: activeRows.filter((q) => q.event?.date && q.event.date < today).length, today: rows.filter((q) => q.event?.date === today).length, tomorrow: rows.filter((q) => q.event?.date === tomorrow).length, upcoming: rows.filter((q) => q.event?.date > tomorrow).length }; }, [rows]);
-  const filtered = useMemo(() => { const today = localDate(); const tomorrowDate = new Date(); tomorrowDate.setDate(tomorrowDate.getDate() + 1); const tomorrow = localDate(tomorrowDate); let result = rows.filter((q) => { const haystack = [q.quotationId, q.customer?.name, q.customer?.mobile, q.event?.name].join(" ").toLowerCase(); const matchesSearch = haystack.includes(search.toLowerCase()); const matchesStatus = status === "All Status" || q.status === status; const date = q.event?.date || ""; const matchesDate = dateFilter === "All Dates" || (dateFilter === "Overdue" && date < today && !["Confirm", "Fail"].includes(q.status)) || (dateFilter === "Today" && date === today) || (dateFilter === "Tomorrow" && date === tomorrow) || (dateFilter === "Upcoming" && date > tomorrow); return matchesSearch && matchesStatus && matchesDate; }); result = [...result].sort((a, b) => sort === "amount" ? Number(b.pricing?.finalAmount || 0) - Number(a.pricing?.finalAmount || 0) : sort === "event" ? String(a.event?.date || "").localeCompare(String(b.event?.date || "")) : Number(b.audit?.createdAt || 0) - Number(a.audit?.createdAt || 0)); return result; }, [rows, search, status, dateFilter, sort]);
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [modal, setModal] = useState("");
+  const [active, setActive] = useState(null);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("All Status");
+  const [dateFilter, setDateFilter] = useState("All Dates");
+  const [sort, setSort] = useState("newest");
+  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useState(1);
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      setRows(await getQuotations());
+    } catch (e) {
+      setError(e.message || "Unable to load quotations.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+  const dateCounts = useMemo(() => {
+    const today = localDate();
+    const tomorrowDate = new Date();
+    tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+    const tomorrow = localDate(tomorrowDate);
+    const activeRows = rows.filter(
+      (q) => !["Confirm", "Fail"].includes(q.status)
+    );
+    return {
+      overdue: activeRows.filter((q) => q.event?.date && q.event.date < today)
+        .length,
+      today: rows.filter((q) => q.event?.date === today).length,
+      tomorrow: rows.filter((q) => q.event?.date === tomorrow).length,
+      upcoming: rows.filter((q) => q.event?.date > tomorrow).length,
+    };
+  }, [rows]);
+  const filtered = useMemo(() => {
+    const today = localDate();
+    const tomorrowDate = new Date();
+    tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+    const tomorrow = localDate(tomorrowDate);
+    let result = rows.filter((q) => {
+      const haystack = [
+        q.quotationId,
+        q.customer?.name,
+        q.customer?.mobile,
+        q.event?.name,
+      ]
+        .join(" ")
+        .toLowerCase();
+      const matchesSearch = haystack.includes(search.toLowerCase());
+      const matchesStatus = status === "All Status" || q.status === status;
+      const date = q.event?.date || "";
+      const matchesDate =
+        dateFilter === "All Dates" ||
+        (dateFilter === "Overdue" &&
+          date < today &&
+          !["Confirm", "Fail"].includes(q.status)) ||
+        (dateFilter === "Today" && date === today) ||
+        (dateFilter === "Tomorrow" && date === tomorrow) ||
+        (dateFilter === "Upcoming" && date > tomorrow);
+      return matchesSearch && matchesStatus && matchesDate;
+    });
+    result = [...result].sort((a, b) =>
+      sort === "amount"
+        ? Number(b.pricing?.finalAmount || 0) -
+          Number(a.pricing?.finalAmount || 0)
+        : sort === "event"
+        ? String(a.event?.date || "").localeCompare(String(b.event?.date || ""))
+        : Number(b.audit?.createdAt || 0) - Number(a.audit?.createdAt || 0)
+    );
+    return result;
+  }, [rows, search, status, dateFilter, sort]);
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
-  const openNew = () => { setActive(null); setModal("form"); };
-  const openEdit = (quotation) => { setActive(quotation); setModal("form"); };
-  const save = async (payload) => { setSaving(true); setError(""); try { if (active?.key) await updateQuotation(active.key, payload, user, active); else await createQuotation(payload, user); setModal(""); setNotice(active?.key ? "Quotation updated successfully." : "Quotation created successfully."); await refresh(); } catch (e) { setError(e.message || "Quotation could not be saved. Your form values are still available; please retry."); } finally { setSaving(false); } };
-  const remove = async (quotation) => { if (!window.confirm(`Delete ${quotation.quotationId}? This will archive it as a soft deletion.`)) return; try { await softDeleteQuotation(quotation.key, user); setNotice("Quotation archived."); await refresh(); } catch (e) { setError(e.message || "Could not delete quotation."); } };
-  const showDetails = (quotation) => { setActive(quotation); setModal("details"); };
-  const exportHtml = () => { try { downloadQuotationHtml(active); } catch (e) { setError(e.message); } };
-  const doPrint = () => { try { printQuotation(active); } catch (e) { setError(e.message); } };
-  return <PageContainer><PageHeader title="Quotations" subtitle="Create, manage and share customer catering quotations." />
-    <div className="quotation-page">
-      <div className="quote-toolbar"><div><h2>Quotation register</h2><p>Manage customer enquiries, event menus and pricing.</p></div><button className="btn btn-warning btn-lg" onClick={openNew}>＋ New Quotation</button></div>
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}{notice && <div className="alert alert-success" role="status">{notice}<button type="button" className="btn-close float-end" aria-label="Dismiss" onClick={() => setNotice("")} /></div>}
-      <div className="quote-date-stats">{[{ key: "Overdue", count: dateCounts.overdue, style: "overdue" }, { key: "Today", count: dateCounts.today, style: "today" }, { key: "Tomorrow", count: dateCounts.tomorrow, style: "tomorrow" }, { key: "Upcoming", count: dateCounts.upcoming, style: "upcoming" }].map((item) => <button key={item.key} className={`quote-stat quote-stat--${item.style} ${dateFilter === item.key ? "active" : ""}`} onClick={() => { setDateFilter(dateFilter === item.key ? "All Dates" : item.key); setPage(1); }}>{item.key}: <strong>{item.count}</strong></button>)}</div>
-      <div className="quote-filters"><input className="form-control" placeholder="Search quotation, customer, mobile, event…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /><select className="form-select" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}><option>All Status</option><option>Enquiry</option><option>Pending</option><option>Confirm</option><option>Fail</option></select><select className="form-select" value={dateFilter} onChange={(e) => { setDateFilter(e.target.value); setPage(1); }}><option>All Dates</option><option>Overdue</option><option>Today</option><option>Tomorrow</option><option>Upcoming</option></select><select className="form-select" value={sort} onChange={(e) => setSort(e.target.value)}><option value="newest">Newest first</option><option value="event">Event date</option><option value="amount">Amount high to low</option></select><button className="btn btn-outline-secondary" onClick={() => { setSearch(""); setStatus("All Status"); setDateFilter("All Dates"); setSort("newest"); setPage(1); }}>Reset</button></div>
-      <div className="quote-table-meta"><span>{loading ? "Loading quotations…" : `${filtered.length} quotation(s)`}</span><label>Rows <select className="form-select form-select-sm" value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></label></div>
-      {loading ? <div className="quote-loading">Loading quotation records…</div> : <QuotationTable rows={visible} onView={showDetails} onEdit={openEdit} onDelete={remove} />}
-      <div className="quote-pagination"><button className="btn btn-sm btn-outline-secondary" disabled={page <= 1} onClick={() => setPage((v) => v - 1)}>Previous</button><span>Page {page} of {Math.max(1, Math.ceil(filtered.length / pageSize))}</span><button className="btn btn-sm btn-outline-secondary" disabled={page >= Math.ceil(filtered.length / pageSize)} onClick={() => setPage((v) => v + 1)}>Next</button></div>
-    </div>
-    <Modal open={modal === "form"} onClose={() => !saving && setModal("")} title={active?.key ? `Edit ${active.quotationId}` : "Create new quotation"} size="xl" closeOnBackdrop={!saving}><QuotationForm key={active?.key || "new-quotation"} initialValue={active} onSave={save} onCancel={() => setModal("")} saving={saving} /></Modal>
-    <Modal open={modal === "details"} onClose={() => setModal("")} title={`Quotation details · ${active?.quotationId || ""}`} size="lg"><QuotationDetails quotation={active} onClose={() => setModal("")} onEdit={() => openEdit(active)} onPrint={doPrint} />{active && <div className="d-flex justify-content-end mt-2"><button className="btn btn-sm btn-outline-info" onClick={exportHtml}>Download HTML</button></div>}</Modal>
-  </PageContainer>;
+  const openNew = () => {
+    setActive(null);
+    setModal("form");
+  };
+  const openEdit = (quotation) => {
+    setActive(quotation);
+    setModal("form");
+  };
+  const save = async (payload) => {
+    setSaving(true);
+    setError("");
+    try {
+      if (active?.key) await updateQuotation(active.key, payload, user, active);
+      else await createQuotation(payload, user);
+      setModal("");
+      setNotice(
+        active?.key
+          ? "Quotation updated successfully."
+          : "Quotation created successfully."
+      );
+      await refresh();
+    } catch (e) {
+      setError(
+        e.message ||
+          "Quotation could not be saved. Your form values are still available; please retry."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+  const remove = async (quotation) => {
+    if (
+      !window.confirm(
+        `Delete ${quotation.quotationId}? This will archive it as a soft deletion.`
+      )
+    )
+      return;
+    try {
+      await softDeleteQuotation(quotation.key, user);
+      setNotice("Quotation archived.");
+      await refresh();
+    } catch (e) {
+      setError(e.message || "Could not delete quotation.");
+    }
+  };
+  const showDetails = (quotation) => {
+    setActive(quotation);
+    setModal("details");
+  };
+  const exportHtml = () => {
+    try {
+      downloadQuotationHtml(active);
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+  const doPrint = () => {
+    try {
+      printQuotation(active);
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+  return (
+    <PageContainer>
+      <PageHeader
+        title="Quotations"
+        subtitle="Create, manage and share customer catering quotations."
+      />
+      <div className="quotation-page">
+        <div className="quote-toolbar">
+          <div>
+            <h2>Quotation register</h2>
+            <p>Manage customer enquiries, event menus and pricing.</p>
+          </div>
+          <button className="btn btn-warning btn-lg" onClick={openNew}>
+            ＋ New Quotation
+          </button>
+        </div>
+        {error && (
+          <div className="alert alert-danger" role="alert">
+            {error}
+          </div>
+        )}
+        {notice && (
+          <div className="alert alert-success" role="status">
+            {notice}
+            <button
+              type="button"
+              className="btn-close float-end"
+              aria-label="Dismiss"
+              onClick={() => setNotice("")}
+            />
+          </div>
+        )}
+        <div className="quote-date-stats">
+          {[
+            { key: "Overdue", count: dateCounts.overdue, style: "overdue" },
+            { key: "Today", count: dateCounts.today, style: "today" },
+            { key: "Tomorrow", count: dateCounts.tomorrow, style: "tomorrow" },
+            { key: "Upcoming", count: dateCounts.upcoming, style: "upcoming" },
+          ].map((item) => (
+            <button
+              key={item.key}
+              className={`quote-stat quote-stat--${item.style} ${
+                dateFilter === item.key ? "active" : ""
+              }`}
+              onClick={() => {
+                setDateFilter(dateFilter === item.key ? "All Dates" : item.key);
+                setPage(1);
+              }}
+            >
+              {item.key}: <strong>{item.count}</strong>
+            </button>
+          ))}
+        </div>
+        <div className="quote-filters">
+          <input
+            className="form-control"
+            placeholder="Search quotation, customer, mobile, event…"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+          <select
+            className="form-select"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option>All Status</option>
+            <option>Enquiry</option>
+            <option>Pending</option>
+            <option>Confirm</option>
+            <option>Fail</option>
+          </select>
+          <select
+            className="form-select"
+            value={dateFilter}
+            onChange={(e) => {
+              setDateFilter(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option>All Dates</option>
+            <option>Overdue</option>
+            <option>Today</option>
+            <option>Tomorrow</option>
+            <option>Upcoming</option>
+          </select>
+          <select
+            className="form-select"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+          >
+            <option value="newest">Newest first</option>
+            <option value="event">Event date</option>
+            <option value="amount">Amount high to low</option>
+          </select>
+          <button
+            className="btn btn-outline-secondary"
+            onClick={() => {
+              setSearch("");
+              setStatus("All Status");
+              setDateFilter("All Dates");
+              setSort("newest");
+              setPage(1);
+            }}
+          >
+            Reset
+          </button>
+        </div>
+        <div className="quote-table-meta">
+          <span>
+            {loading
+              ? "Loading quotations…"
+              : `${filtered.length} quotation(s)`}
+          </span>
+          <label>
+            Rows{" "}
+            <select
+              className="form-select form-select-sm"
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setPage(1);
+              }}
+            >
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+        </div>
+        {loading ? (
+          <div className="quote-loading">Loading quotation records…</div>
+        ) : (
+          <QuotationTable
+            rows={visible}
+            onView={showDetails}
+            onEdit={openEdit}
+            onDelete={remove}
+          />
+        )}
+        <div className="quote-pagination">
+          <button
+            className="btn btn-sm btn-outline-secondary"
+            disabled={page <= 1}
+            onClick={() => setPage((v) => v - 1)}
+          >
+            Previous
+          </button>
+          <span>
+            Page {page} of {Math.max(1, Math.ceil(filtered.length / pageSize))}
+          </span>
+          <button
+            className="btn btn-sm btn-outline-secondary"
+            disabled={page >= Math.ceil(filtered.length / pageSize)}
+            onClick={() => setPage((v) => v + 1)}
+          >
+            Next
+          </button>
+        </div>
+      </div>
+      <Modal
+        open={modal === "form"}
+        onClose={() => !saving && setModal("")}
+        title={
+          active?.key ? `Edit ${active.quotationId}` : "Create new quotation"
+        }
+        size="md"
+        closeOnBackdrop={!saving}
+      >
+        <QuotationForm
+          key={active?.key || "new-quotation"}
+          initialValue={active}
+          onSave={save}
+          onCancel={() => setModal("")}
+          saving={saving}
+        />
+      </Modal>
+      <Modal
+        open={modal === "details"}
+        onClose={() => setModal("")}
+        title={`Quotation details · ${active?.quotationId || ""}`}
+        size="lg"
+      >
+        <QuotationDetails
+          quotation={active}
+          onClose={() => setModal("")}
+          onEdit={() => openEdit(active)}
+          onPrint={doPrint}
+        />
+        {active && (
+          <div className="d-flex justify-content-end mt-2">
+            <button
+              className="btn btn-sm btn-outline-info"
+              onClick={exportHtml}
+            >
+              Download HTML
+            </button>
+          </div>
+        )}
+      </Modal>
+    </PageContainer>
+  );
 }
