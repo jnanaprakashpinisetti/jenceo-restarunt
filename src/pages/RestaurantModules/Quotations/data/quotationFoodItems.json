@@ -1,0 +1,1475 @@
+{
+  "categories": [
+    {
+      "id": "breakfast",
+      "name": {
+        "en": "Breakfast (Tiffins)",
+        "te": "అల్పాహారం (టిఫిన్లు)"
+      },
+      "subcategories": [
+        {
+          "id": "idli",
+          "name": {
+            "en": "Idli",
+            "te": "ఇడ్లీ"
+          },
+          "items": [
+            {
+              "id": "plain-idli",
+              "name": {
+                "en": "Plain Idli",
+                "te": "సాదా ఇడ్లీ"
+              }
+            },
+            {
+              "id": "rava-idli",
+              "name": {
+                "en": "Rava Idli",
+                "te": "రవ్వ ఇడ్లీ"
+              }
+            },
+            {
+              "id": "poha-idli",
+              "name": {
+                "en": "Poha Idli",
+                "te": "అటుకుల ఇడ్లీ"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dosa",
+          "name": {
+            "en": "Dosa & Uttapam",
+            "te": "దోసె మరియు ఊతప్పం"
+          },
+          "items": [
+            {
+              "id": "plain-pesarattu",
+              "name": {
+                "en": "Plain Pesarattu",
+                "te": "సాదా పెసరట్టు"
+              }
+            },
+            {
+              "id": "upma-pesarattu",
+              "name": {
+                "en": "Upma Pesarattu",
+                "te": "ఉప్మా పెసరట్టు"
+              }
+            },
+            {
+              "id": "plain-dosa",
+              "name": {
+                "en": "Plain Dosa",
+                "te": "సాదా దోసె"
+              }
+            },
+            {
+              "id": "masala-dosa",
+              "name": {
+                "en": "Masala Dosa",
+                "te": "మసాలా దోసె"
+              }
+            },
+            {
+              "id": "paper-dosa",
+              "name": {
+                "en": "Paper Dosa",
+                "te": "పేపర్ దోసె"
+              }
+            },
+            {
+              "id": "rava-dosa",
+              "name": {
+                "en": "Rava Dosa",
+                "te": "రవ్వ దోసె"
+              }
+            },
+            {
+              "id": "andhra-karam-dosa",
+              "name": {
+                "en": "Andhra Karam Dosa",
+                "te": "ఆంధ్ర కారం దోసె"
+              }
+            },
+            {
+              "id": "poha-dosa",
+              "name": {
+                "en": "Aval / Poha Dosa",
+                "te": "అటుకుల దోసె"
+              }
+            },
+            {
+              "id": "ragi-dosa",
+              "name": {
+                "en": "Ragi Dosa",
+                "te": "రాగి దోసె"
+              }
+            },
+            {
+              "id": "onion-uttapam",
+              "name": {
+                "en": "Onion Uttapam",
+                "te": "ఉల్లిపాయ ఊతప్పం"
+              }
+            },
+            {
+              "id": "vegetable-uttapam",
+              "name": {
+                "en": "Vegetable Uttapam",
+                "te": "కూరగాయల ఊతప్పం"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tiffins",
+          "name": {
+            "en": "Other Tiffins",
+            "te": "ఇతర టిఫిన్లు"
+          },
+          "items": [
+            {
+              "id": "rava-upma",
+              "name": {
+                "en": "Rava Upma",
+                "te": "రవ్వ ఉప్మా"
+              }
+            },
+            {
+              "id": "poha-upma",
+              "name": {
+                "en": "Atukula / Poha Upma",
+                "te": "అటుకుల ఉప్మా"
+              }
+            },
+            {
+              "id": "tomato-upma",
+              "name": {
+                "en": "Tomato Upma",
+                "te": "టమాటా ఉప్మా"
+              }
+            },
+            {
+              "id": "semiya-upma",
+              "name": {
+                "en": "Semiya Upma",
+                "te": "సేమియా ఉప్మా"
+              }
+            },
+            {
+              "id": "katte-pongali",
+              "name": {
+                "en": "Katte Pongali",
+                "te": "కట్టె పొంగలి"
+              }
+            },
+            {
+              "id": "minapa-garelu",
+              "name": {
+                "en": "Minapa Garelu",
+                "te": "మినప గారెలు"
+              }
+            },
+            {
+              "id": "masala-garelu",
+              "name": {
+                "en": "Masala Garelu",
+                "te": "మసాలా గారెలు"
+              }
+            },
+            {
+              "id": "poori",
+              "name": {
+                "en": "Poori",
+                "te": "పూరీ"
+              }
+            },
+            {
+              "id": "mysore-bonda",
+              "name": {
+                "en": "Mysore Bonda",
+                "te": "మైసూర్ బోండా"
+              }
+            },
+            {
+              "id": "jonna-rotte",
+              "name": {
+                "en": "Jonna Rotte",
+                "te": "జొన్న రొట్టె"
+              }
+            },
+            {
+              "id": "sajja-rotti",
+              "name": {
+                "en": "Sajja Rotti",
+                "te": "సజ్జ రొట్టె"
+              }
+            },
+            {
+              "id": "ragi-rotti",
+              "name": {
+                "en": "Ragi Rotti",
+                "te": "రాగి రొట్టె"
+              }
+            },
+            {
+              "id": "biyyam-rotti",
+              "name": {
+                "en": "Biyyam Rotti",
+                "te": "బియ్యపు రొట్టె"
+              }
+            },
+            {
+              "id": "uggani-bajji",
+              "name": {
+                "en": "Uggani with Mirapakaya Bajji",
+                "te": "ఉగ్గాని మిరపకాయ బజ్జీ"
+              }
+            },
+            {
+              "id": "plain-kudumulu",
+              "name": {
+                "en": "Plain Kudumulu",
+                "te": "ఆవిరి కుడుములు"
+              }
+            },
+            {
+              "id": "sajja-kudumulu",
+              "name": {
+                "en": "Sajja Kudumulu",
+                "te": "సజ్జ కుడుములు"
+              }
+            },
+            {
+              "id": "upudu-pindi",
+              "name": {
+                "en": "Upudu Pindi",
+                "te": "ఉప్పుడు పిండి"
+              }
+            },
+            {
+              "id": "garelu",
+              "name": {
+                "en": "Garelu",
+                "te": "గారెలు"
+              }
+            },
+            {
+              "id": "kudumulu",
+              "name": {
+                "en": "Kudumulu",
+                "te": "కుడుములు"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vegetarian",
+      "name": {
+        "en": "Vegetarian",
+        "te": "శాకాహారం"
+      },
+      "subcategories": [
+        {
+          "id": "rice-varieties",
+          "name": {
+            "en": "Pulihora & Special Rice",
+            "te": "పులిహోర మరియు ప్రత్యేక అన్నం"
+          },
+          "items": [
+            {
+              "id": "chintapandu-pulihora",
+              "name": {
+                "en": "Chintapandu Pulihora",
+                "te": "చింతపండు పులిహోర"
+              }
+            },
+            {
+              "id": "mamidikaya-pulihora",
+              "name": {
+                "en": "Mamidikaya Pulihora",
+                "te": "మామిడికాయ పులిహోర"
+              }
+            },
+            {
+              "id": "lemon-pulihora",
+              "name": {
+                "en": "Lemon Pulihora",
+                "te": "నిమ్మకాయ పులిహోర"
+              }
+            },
+            {
+              "id": "tomato-pulihora",
+              "name": {
+                "en": "Tomato Pulihora",
+                "te": "టమాటా పులిహోర"
+              }
+            },
+            {
+              "id": "usirikaya-pulihora",
+              "name": {
+                "en": "Usirikaya Pulihora",
+                "te": "ఉసిరికాయ పులిహోర"
+              }
+            },
+            {
+              "id": "curd-rice",
+              "name": {
+                "en": "Curd Rice",
+                "te": "దద్దోజనం"
+              }
+            },
+            {
+              "id": "kobbari-annam",
+              "name": {
+                "en": "Kobbari Annam",
+                "te": "కొబ్బరి అన్నం"
+              }
+            },
+            {
+              "id": "kothimira-pudina-annam",
+              "name": {
+                "en": "Kothimira Pudina Annam",
+                "te": "కొత్తిమీర పుదీనా అన్నం"
+              }
+            },
+            {
+              "id": "nuvvula-annam",
+              "name": {
+                "en": "Nuvvula Annam",
+                "te": "నువ్వుల అన్నం"
+              }
+            },
+            {
+              "id": "bagara-rice",
+              "name": {
+                "en": "Bagara Rice",
+                "te": "బగారా అన్నం"
+              }
+            },
+            {
+              "id": "veg-dum-biryani",
+              "name": {
+                "en": "Veg Dum Biryani",
+                "te": "వెజ్ దమ్ బిర్యానీ"
+              }
+            },
+            {
+              "id": "paneer-biryani",
+              "name": {
+                "en": "Paneer Biriyani",
+                "te": ""
+              }
+            },
+            {
+              "id": "ragi-sangati",
+              "name": {
+                "en": "Ragi Sangati",
+                "te": "రాగి సంగటి"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dal-curries",
+          "name": {
+            "en": "Pappu, Sambar & Pulusu",
+            "te": "పప్పు, సాంబార్ మరియు పులుసు"
+          },
+          "items": [
+            {
+              "id": "dosakaya-pappu",
+              "name": {
+                "en": "Dosakaya Pappu",
+                "te": "దోసకాయ పప్పు"
+              }
+            },
+            {
+              "id": "pesara-pappu",
+              "name": {
+                "en": "Pesara Pappu",
+                "te": "పెసర పప్పు"
+              }
+            },
+            {
+              "id": "sorakaya-pappu",
+              "name": {
+                "en": "Sorakaya Pappu",
+                "te": "సొరకాయ పప్పు"
+              }
+            },
+            {
+              "id": "khatti-dal",
+              "name": {
+                "en": "Khatti Dal",
+                "te": "ఖట్టీ దాల్"
+              }
+            },
+            {
+              "id": "gongura-chana-dal",
+              "name": {
+                "en": "Gongura Chana Dal",
+                "te": "గోంగూర శనగపప్పు"
+              }
+            },
+            {
+              "id": "palakoora-pappu",
+              "name": {
+                "en": "Telangana Palakoora Pappu",
+                "te": "తెలంగాణ పాలకూర పప్పు"
+              }
+            },
+            {
+              "id": "sambar",
+              "name": {
+                "en": "Sambar",
+                "te": "సాంబార్"
+              }
+            },
+            {
+              "id": "pappu-charu",
+              "name": {
+                "en": "Pappu Charu",
+                "te": "పప్పు చారు"
+              }
+            },
+            {
+              "id": "rasam",
+              "name": {
+                "en": "Rasam",
+                "te": "రసం"
+              }
+            },
+            {
+              "id": "kattu-charu",
+              "name": {
+                "en": "Kattu Charu",
+                "te": "కట్టు చారు"
+              }
+            },
+            {
+              "id": "pachi-pulusu",
+              "name": {
+                "en": "Pachi Pulusu",
+                "te": "పచ్చి పులుసు"
+              }
+            },
+            {
+              "id": "majjiga-pulusu",
+              "name": {
+                "en": "Majjiga Pulusu",
+                "te": "మజ్జిగ పులుసు"
+              }
+            },
+            {
+              "id": "majjiga-charu",
+              "name": {
+                "en": "Majjiga Charu",
+                "te": "మజ్జిగ చారు"
+              }
+            },
+            {
+              "id": "ulavacharu",
+              "name": {
+                "en": "Ulavacharu",
+                "te": "ఉలవచారు"
+              }
+            },
+            {
+              "id": "bendakaya-pulusu",
+              "name": {
+                "en": "Bendakaya Pulusu",
+                "te": "బెండకాయ పులుసు"
+              }
+            },
+            {
+              "id": "ullipaya-pulusu",
+              "name": {
+                "en": "Ullipaya Pulusu",
+                "te": "ఉల్లిపాయ పులుసు"
+              }
+            }
+          ]
+        },
+        {
+          "id": "vegetable-dishes",
+          "name": {
+            "en": "Koora, Vepudu & Pachadi",
+            "te": "కూరలు, వేపుళ్లు మరియు పచ్చళ్లు"
+          },
+          "items": [
+            {
+              "id": "gutti-vankaya",
+              "name": {
+                "en": "Gutti Vankaya",
+                "te": "గుత్తి వంకాయ"
+              }
+            },
+            {
+              "id": "baghara-baingan",
+              "name": {
+                "en": "Baghara Baingan",
+                "te": "బగారా బైంగన్"
+              }
+            },
+            {
+              "id": "mirchi-ka-salan",
+              "name": {
+                "en": "Mirchi ka Salan",
+                "te": "మిర్చి కా సాలన్"
+              }
+            },
+            {
+              "id": "vankaya-koora",
+              "name": {
+                "en": "Vankaya Koora",
+                "te": "వంకాయ కూర"
+              }
+            },
+            {
+              "id": "alugadda-koora",
+              "name": {
+                "en": "Alugadda Koora",
+                "te": "బంగాళాదుంప కూర"
+              }
+            },
+            {
+              "id": "dondakaya-vepudu",
+              "name": {
+                "en": "Dondakaya Vepudu",
+                "te": "దొండకాయ వేపుడు"
+              }
+            },
+            {
+              "id": "bendakaya-vepudu",
+              "name": {
+                "en": "Bendakaya Vepudu",
+                "te": "బెండకాయ వేపుడు"
+              }
+            },
+            {
+              "id": "kakarakaya-vepudu",
+              "name": {
+                "en": "Kakarakaya Vepudu",
+                "te": "కాకరకాయ వేపుడు"
+              }
+            },
+            {
+              "id": "aratikaya-vepudu",
+              "name": {
+                "en": "Aratikaya Vepudu",
+                "te": "అరటికాయ వేపుడు"
+              }
+            },
+            {
+              "id": "sorakaya-koora",
+              "name": {
+                "en": "Sorakaya Koora",
+                "te": "సొరకాయ కూర"
+              }
+            },
+            {
+              "id": "gongura-pachadi",
+              "name": {
+                "en": "Gongura Pachadi",
+                "te": "గోంగూర పచ్చడి"
+              }
+            },
+            {
+              "id": "avakaya",
+              "name": {
+                "en": "Avakaya",
+                "te": "ఆవకాయ"
+              }
+            },
+            {
+              "id": "mamidikaya-pachadi",
+              "name": {
+                "en": "Mamidikaya Pachadi",
+                "te": "మామిడికాయ పచ్చడి"
+              }
+            },
+            {
+              "id": "tomato-pachadi",
+              "name": {
+                "en": "Tomato Pachadi",
+                "te": "టమాటా పచ్చడి"
+              }
+            },
+            {
+              "id": "dosakaya-pachadi",
+              "name": {
+                "en": "Dosakaya Pachadi",
+                "te": "దోసకాయ పచ్చడి"
+              }
+            },
+            {
+              "id": "allam-pachadi",
+              "name": {
+                "en": "Allam Pachadi",
+                "te": "అల్లం పచ్చడి"
+              }
+            },
+            {
+              "id": "palli-pachadi",
+              "name": {
+                "en": "Palli Pachadi",
+                "te": "పల్లీ పచ్చడి"
+              }
+            },
+            {
+              "id": "kobbari-pachadi",
+              "name": {
+                "en": "Kobbari Pachadi",
+                "te": "కొబ్బరి పచ్చడి"
+              }
+            },
+            {
+              "id": "idli-podi",
+              "name": {
+                "en": "Idli / Kandi Podi",
+                "te": "ఇడ్లీ పొడి / కంది పొడి"
+              }
+            },
+            {
+              "id": "karivepaku-podi",
+              "name": {
+                "en": "Karivepaku Karam Podi",
+                "te": "కరివేపాకు కారం పొడి"
+              }
+            },
+            {
+              "id": "bachali-pulusu",
+              "name": {
+                "en": "Bachali Kura Pulusu",
+                "te": "బచ్చలి కూర పులుసు"
+              }
+            },
+            {
+              "id": "goru-chikkudukaya-koora",
+              "name": {
+                "en": "Goru Chikkudukaya Koora",
+                "te": "గోరు చిక్కుడుకాయ కూర"
+              }
+            },
+            {
+              "id": "kobbari-koora",
+              "name": {
+                "en": "Kobbari Koora",
+                "te": "కొబ్బరి కూర"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "non-vegetarian",
+      "name": {
+        "en": "Non-Vegetarian",
+        "te": "మాంసాహారం"
+      },
+      "subcategories": [
+        {
+          "id": "biryani",
+          "name": {
+            "en": "Hyderabadi Dum Biryani",
+            "te": "హైదరాబాదీ దమ్ బిర్యానీ"
+          },
+          "items": [
+            {
+              "id": "chicken-dum-biryani",
+              "name": {
+                "en": "Chicken Dum Biryani (Kachchi / Pakki)",
+                "te": "చికెన్ దమ్ బిర్యానీ"
+              }
+            },
+            {
+              "id": "mutton-dum-biryani",
+              "name": {
+                "en": "Mutton Dum Biryani (Kachchi / Pakki)",
+                "te": "మటన్ దమ్ బిర్యానీ"
+              }
+            },
+            {
+              "id": "keema-biryani",
+              "name": {
+                "en": "Keema Biryani",
+                "te": "కీమా బిర్యానీ"
+              }
+            },
+            {
+              "id": "prawns-biryani",
+              "name": {
+                "en": "Prawns Biryani",
+                "te": "రొయ్యల బిర్యానీ"
+              }
+            }
+          ]
+        },
+        {
+          "id": "chicken",
+          "name": {
+            "en": "Chicken Dishes",
+            "te": "చికెన్ వంటకాలు"
+          },
+          "items": [
+            {
+              "id": "natu-kodi-pulusu",
+              "name": {
+                "en": "Natu Kodi Pulusu",
+                "te": "నాటు కోడి పులుసు"
+              }
+            },
+            {
+              "id": "natu-kodi-kura",
+              "name": {
+                "en": "Natu Kodi Kura",
+                "te": "నాటు కోడి కూర"
+              }
+            },
+            {
+              "id": "andhra-chicken-curry",
+              "name": {
+                "en": "Andhra Chicken Curry",
+                "te": "ఆంధ్ర కోడి కూర"
+              }
+            },
+            {
+              "id": "kodi-vepudu",
+              "name": {
+                "en": "Kodi Vepudu",
+                "te": "కోడి వేపుడు"
+              }
+            },
+            {
+              "id": "karivepaku-kodi-vepudu",
+              "name": {
+                "en": "Karivepaku Kodi Vepudu",
+                "te": "కరివేపాకు కోడి వేపుడు"
+              }
+            },
+            {
+              "id": "rayalaseema-chicken-fry",
+              "name": {
+                "en": "Rayalaseema Chicken Fry",
+                "te": "రాయలసీమ చికెన్ ఫ్రై"
+              }
+            },
+            {
+              "id": "gongura-chicken",
+              "name": {
+                "en": "Gongura Chicken",
+                "te": "గోంగూర చికెన్"
+              }
+            },
+            {
+              "id": "chicken-65",
+              "name": {
+                "en": "Chicken 65",
+                "te": "చికెన్ 65"
+              }
+            },
+            {
+              "id": "dum-ka-murgh",
+              "name": {
+                "en": "Hyderabadi Dum ka Murgh",
+                "te": "హైదరాబాదీ దమ్ కా ముర్గ్"
+              }
+            }
+          ]
+        },
+        {
+          "id": "mutton-fish-seafood-egg",
+          "name": {
+            "en": "Mutton, Fish, Prawns, Crab & Egg",
+            "te": "మటన్, చేపలు, రొయ్యలు, పీతలు మరియు గుడ్డు"
+          },
+          "items": [
+            {
+              "id": "golichina-mamsam",
+              "name": {
+                "en": "Golichina Mamsam",
+                "te": "గోలిచిన మాంసం"
+              }
+            },
+            {
+              "id": "gongura-mutton",
+              "name": {
+                "en": "Gongura Mutton",
+                "te": "గోంగూర మటన్"
+              }
+            },
+            {
+              "id": "mutton-pulusu",
+              "name": {
+                "en": "Mutton Pulusu",
+                "te": "మటన్ పులుసు"
+              }
+            },
+            {
+              "id": "mutton-fry",
+              "name": {
+                "en": "Mutton Fry",
+                "te": "మటన్ ఫ్రై"
+              }
+            },
+            {
+              "id": "mutton-pepper-fry",
+              "name": {
+                "en": "Mutton Pepper Fry",
+                "te": "మటన్ పెప్పర్ ఫ్రై"
+              }
+            },
+            {
+              "id": "hyderabadi-haleem",
+              "name": {
+                "en": "Hyderabadi Haleem",
+                "te": "హైదరాబాదీ హలీమ్"
+              }
+            },
+            {
+              "id": "pathar-ka-gosht",
+              "name": {
+                "en": "Pathar ka Gosht",
+                "te": "పత్తర్ కా గోష్త్"
+              }
+            },
+            {
+              "id": "mutton-shikampuri",
+              "name": {
+                "en": "Mutton Shikampuri",
+                "te": "మటన్ షికాంపూరి"
+              }
+            },
+            {
+              "id": "chepala-pulusu",
+              "name": {
+                "en": "Chepala Pulusu",
+                "te": "చేపల పులుసు"
+              }
+            },
+            {
+              "id": "chepala-vepudu",
+              "name": {
+                "en": "Chepala Vepudu",
+                "te": "చేపల వేపుడు"
+              }
+            },
+            {
+              "id": "apollo-fish",
+              "name": {
+                "en": "Apollo Fish",
+                "te": "అపోలో ఫిష్"
+              }
+            },
+            {
+              "id": "royyala-iguru",
+              "name": {
+                "en": "Royyala Iguru",
+                "te": "రొయ్యల ఇగురు"
+              }
+            },
+            {
+              "id": "royyala-vepudu",
+              "name": {
+                "en": "Royyala Vepudu",
+                "te": "రొయ్యల వేపుడు"
+              }
+            },
+            {
+              "id": "peethala-fry",
+              "name": {
+                "en": "Peethala Fry",
+                "te": "పీతల ఫ్రై"
+              }
+            },
+            {
+              "id": "guddu-pulusu",
+              "name": {
+                "en": "Kodi Gudla Pulusu",
+                "te": "కోడిగుడ్ల పులుసు"
+              }
+            },
+            {
+              "id": "guddu-masala",
+              "name": {
+                "en": "Guddu Masala Kura",
+                "te": "గుడ్డు మసాలా కూర"
+              }
+            },
+            {
+              "id": "hyderabadi-dum-keema",
+              "name": {
+                "en": "Hyderabadi Dum ka Keema",
+                "te": "హైదరాబాదీ దమ్ కా కీమా"
+              }
+            },
+            {
+              "id": "enduchepa-curry",
+              "name": {
+                "en": "Enduchepa Curry",
+                "te": "ఎండుచేప కూర"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snacks",
+      "name": {
+        "en": "Snacks (Savory & Tea-Time)",
+        "te": "చిరుతిళ్లు (స్నాక్స్)"
+      },
+      "subcategories": [
+        {
+          "id": "fried-snacks",
+          "name": {
+            "en": "Fried Snacks",
+            "te": "వేయించిన చిరుతిళ్లు"
+          },
+          "items": [
+            {
+              "id": "punugulu",
+              "name": {
+                "en": "Punugulu",
+                "te": "పునుగులు"
+              }
+            },
+            {
+              "id": "mirchi-bajji",
+              "name": {
+                "en": "Mirchi Bajji / Mirapakaya Bajji",
+                "te": "మిరపకాయ బజ్జీ"
+              }
+            },
+            {
+              "id": "aloo-bonda",
+              "name": {
+                "en": "Aloo Bonda",
+                "te": "ఆలూ బోండా"
+              }
+            },
+            {
+              "id": "pesara-garelu",
+              "name": {
+                "en": "Pesara Garelu",
+                "te": "పెసర గారెలు"
+              }
+            },
+            {
+              "id": "makkajonna-garelu",
+              "name": {
+                "en": "Makkajonna Garelu",
+                "te": "మొక్కజొన్న గారెలు"
+              }
+            },
+            {
+              "id": "masala-vada",
+              "name": {
+                "en": "Masala Vada",
+                "te": "మసాలా వడ"
+              }
+            },
+            {
+              "id": "pakoda",
+              "name": {
+                "en": "Pakoda",
+                "te": "పకోడీ"
+              }
+            },
+            {
+              "id": "ribbon-pakoda",
+              "name": {
+                "en": "Ribbon Pakoda",
+                "te": "రిబ్బన్ పకోడీ"
+              }
+            },
+            {
+              "id": "cashew-pakoda",
+              "name": {
+                "en": "Cashew Pakoda",
+                "te": "జీడిపప్పు పకోడీ"
+              }
+            }
+          ]
+        },
+        {
+          "id": "traditional-snacks",
+          "name": {
+            "en": "Traditional Snacks & Mixtures",
+            "te": "సాంప్రదాయ చిరుతిళ్లు"
+          },
+          "items": [
+            {
+              "id": "sakinalu",
+              "name": {
+                "en": "Sakinalu",
+                "te": "సకినాలు"
+              }
+            },
+            {
+              "id": "pappu-chekkalu",
+              "name": {
+                "en": "Pappu Chekkalu",
+                "te": "పప్పు చెక్కలు"
+              }
+            },
+            {
+              "id": "pachi-mirchi-chekkalu",
+              "name": {
+                "en": "Pachi Mirchi Chekkalu",
+                "te": "పచ్చిమిర్చి చెక్కలు"
+              }
+            },
+            {
+              "id": "palli-kara-billalu",
+              "name": {
+                "en": "Palli Kara Billalu",
+                "te": "పల్లీ కారబిల్లలు"
+              }
+            },
+            {
+              "id": "pappu-kara-billalu",
+              "name": {
+                "en": "Pappu Kara Billalu",
+                "te": "పప్పు కారబిల్లలు"
+              }
+            },
+            {
+              "id": "minapa-janthikalu",
+              "name": {
+                "en": "Minapa Janthikalu",
+                "te": "మినప జంతికలు"
+              }
+            },
+            {
+              "id": "challa-murukulu",
+              "name": {
+                "en": "Challa Murukulu",
+                "te": "చల్ల మురుకులు"
+              }
+            },
+            {
+              "id": "chegodilu",
+              "name": {
+                "en": "Chegodilu",
+                "te": "చేగోడీలు"
+              }
+            },
+            {
+              "id": "karapusa",
+              "name": {
+                "en": "Karapusa",
+                "te": "కారప్పూస"
+              }
+            },
+            {
+              "id": "karam-boondi",
+              "name": {
+                "en": "Karam Boondi",
+                "te": "కారం బూందీ"
+              }
+            },
+            {
+              "id": "atukula-mixture",
+              "name": {
+                "en": "Atukula Mixture",
+                "te": "అటుకుల మిక్చర్"
+              }
+            },
+            {
+              "id": "boondi-mixture",
+              "name": {
+                "en": "Boondi Mixture",
+                "te": "బూందీ మిక్చర్"
+              }
+            },
+            {
+              "id": "chudwa",
+              "name": {
+                "en": "Chudwa",
+                "te": "చుడువా"
+              }
+            },
+            {
+              "id": "makka-gudalu",
+              "name": {
+                "en": "Makka Gudalu",
+                "te": "మొక్కజొన్న గుడాలు"
+              }
+            },
+            {
+              "id": "rail-palaram",
+              "name": {
+                "en": "Rail Palaram",
+                "te": "రైల్ పలారం"
+              }
+            },
+            {
+              "id": "chand-biscuits",
+              "name": {
+                "en": "Hyderabadi Chand Biscuits",
+                "te": "హైదరాబాదీ చాంద్ బిస్కెట్లు"
+              }
+            },
+            {
+              "id": "rose-cookies",
+              "name": {
+                "en": "Rose Cookies (Gulabi Puvvulu)",
+                "te": "గులాబీ పువ్వులు"
+              }
+            },
+            {
+              "id": "shonti-kommalu",
+              "name": {
+                "en": "Shonti Kommalu",
+                "te": "శొంఠి కొమ్ములు"
+              }
+            },
+            {
+              "id": "plain-karapusa",
+              "name": {
+                "en": "Plain Karapusa",
+                "te": "కారప్పూస"
+              }
+            },
+            {
+              "id": "sanna-karapusa",
+              "name": {
+                "en": "Sanna Karapusa",
+                "te": "సన్న కారప్పూస"
+              }
+            },
+            {
+              "id": "plain-garelu",
+              "name": {
+                "en": "Plain Garelu",
+                "te": "గారెలు"
+              }
+            },
+            {
+              "id": "masala-garelu-snack",
+              "name": {
+                "en": "Masala Garelu",
+                "te": "మసాలా గారెలు"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sweets-desserts",
+      "name": {
+        "en": "Sweets & Desserts",
+        "te": "మిఠాయిలు (స్వీట్లు)"
+      },
+      "subcategories": [
+        {
+          "id": "traditional-sweets",
+          "name": {
+            "en": "Traditional Sweets",
+            "te": "సాంప్రదాయ స్వీట్లు"
+          },
+          "items": [
+            {
+              "id": "pootharekulu",
+              "name": {
+                "en": "Pootharekulu",
+                "te": "పూతరేకులు"
+              }
+            },
+            {
+              "id": "gatti-ariselu",
+              "name": {
+                "en": "Gatti Ariselu",
+                "te": "గట్టి అరిసెలు"
+              }
+            },
+            {
+              "id": "bellam-ariselu",
+              "name": {
+                "en": "Bellam Ariselu",
+                "te": "బెల్లం అరిసెలు"
+              }
+            },
+            {
+              "id": "kakinada-kaja",
+              "name": {
+                "en": "Kakinada Kaja",
+                "te": "కాకినాడ కాజా"
+              }
+            },
+            {
+              "id": "tapeswaram-kaja",
+              "name": {
+                "en": "Tapeswaram Madatha Kaja",
+                "te": "తాపేశ్వరం మడత కాజా"
+              }
+            },
+            {
+              "id": "bobbatlu",
+              "name": {
+                "en": "Bobbatlu / Bakshalu",
+                "te": "బొబ్బట్లు / భక్ష్యాలు"
+              }
+            },
+            {
+              "id": "poornam-boorelu",
+              "name": {
+                "en": "Poornam Boorelu",
+                "te": "పూర్ణం బూరెలు"
+              }
+            },
+            {
+              "id": "kobbari-boorelu",
+              "name": {
+                "en": "Kobbari Boorelu",
+                "te": "కొబ్బరి బూరెలు"
+              }
+            },
+            {
+              "id": "sunnundalu",
+              "name": {
+                "en": "Sunnundalu",
+                "te": "సున్నుండలు"
+              }
+            },
+            {
+              "id": "nuvvula-laddu",
+              "name": {
+                "en": "Nuvvula Laddu",
+                "te": "నువ్వుల లడ్డూ"
+              }
+            },
+            {
+              "id": "palli-laddu",
+              "name": {
+                "en": "Palli Laddu",
+                "te": "పల్లీ లడ్డూ"
+              }
+            },
+            {
+              "id": "kobbari-undalu",
+              "name": {
+                "en": "Kobbari Undalu",
+                "te": "కొబ్బరి ఉండలు"
+              }
+            },
+            {
+              "id": "bandar-laddu",
+              "name": {
+                "en": "Bandar Laddu / Thokkudu Laddu",
+                "te": "బందరు లడ్డూ / తొక్కుడు లడ్డూ"
+              }
+            },
+            {
+              "id": "boondi-laddu",
+              "name": {
+                "en": "Boondi Laddu",
+                "te": "బూందీ లడ్డూ"
+              }
+            },
+            {
+              "id": "rava-laddu",
+              "name": {
+                "en": "Rava Laddu",
+                "te": "రవ్వ లడ్డూ"
+              }
+            },
+            {
+              "id": "boondi-mitai",
+              "name": {
+                "en": "Boondi Mitai",
+                "te": "బూందీ మిఠాయి"
+              }
+            },
+            {
+              "id": "coconut-kajjikayalu",
+              "name": {
+                "en": "Coconut Kajjikayalu",
+                "te": "కొబ్బరి కజ్జికాయలు"
+              }
+            },
+            {
+              "id": "nuvvula-kajjikayalu",
+              "name": {
+                "en": "Nuvvula Kajjikayalu",
+                "te": "నువ్వుల కజ్జికాయలు"
+              }
+            },
+            {
+              "id": "gavvalu",
+              "name": {
+                "en": "Gavvalu",
+                "te": "గవ్వలు"
+              }
+            },
+            {
+              "id": "mysore-pak",
+              "name": {
+                "en": "Mysore Pak",
+                "te": "మైసూర్ పాక్"
+              }
+            },
+            {
+              "id": "badusha",
+              "name": {
+                "en": "Badusha",
+                "te": "బాదుషా"
+              }
+            },
+            {
+              "id": "panasathonalu",
+              "name": {
+                "en": "Panasathonalu",
+                "te": "పనసతొనలు"
+              }
+            },
+            {
+              "id": "gormiti",
+              "name": {
+                "en": "Gormiti",
+                "te": "గోర్మిటీలు"
+              }
+            },
+            {
+              "id": "malidalu",
+              "name": {
+                "en": "Malidalu / Malida",
+                "te": "మలిద ముద్దలు / మలిదా"
+              }
+            },
+            {
+              "id": "pal-khova",
+              "name": {
+                "en": "Pal Khova",
+                "te": "పాలకోవా"
+              }
+            }
+          ]
+        },
+        {
+          "id": "hyderabadi-desserts",
+          "name": {
+            "en": "Hyderabadi Desserts & Payasam",
+            "te": "హైదరాబాదీ స్వీట్లు మరియు పాయసం"
+          },
+          "items": [
+            {
+              "id": "double-ka-meetha",
+              "name": {
+                "en": "Double ka Meetha",
+                "te": "డబుల్ కా మీఠా"
+              }
+            },
+            {
+              "id": "qubani-ka-meetha",
+              "name": {
+                "en": "Qubani ka Meetha",
+                "te": "ఖుబానీ కా మీఠా"
+              }
+            },
+            {
+              "id": "sheer-khurma",
+              "name": {
+                "en": "Sheer Khurma",
+                "te": "షీర్ ఖుర్మా"
+              }
+            },
+            {
+              "id": "gil-e-firdaus",
+              "name": {
+                "en": "Gil-e-Firdaus",
+                "te": "గిల్-ఎ-ఫిర్దౌస్"
+              }
+            },
+            {
+              "id": "rose-shahi-tukda",
+              "name": {
+                "en": "Rose Shahi Tukda",
+                "te": "రోజ్ షాహీ తుక్డా"
+              }
+            },
+            {
+              "id": "badam-ki-jali",
+              "name": {
+                "en": "Badam ki Jali",
+                "te": "బాదం కీ జాలీ"
+              }
+            },
+            {
+              "id": "jauzi-halwa",
+              "name": {
+                "en": "Jauzi Halwa",
+                "te": "జౌజీ హల్వా"
+              }
+            },
+            {
+              "id": "ashrafi",
+              "name": {
+                "en": "Ashrafi",
+                "te": "అష్రఫీ"
+              }
+            },
+            {
+              "id": "sweet-pongali",
+              "name": {
+                "en": "Sweet Pongali",
+                "te": "చక్కెర పొంగలి"
+              }
+            },
+            {
+              "id": "semiya-kheer",
+              "name": {
+                "en": "Semiya Kheer / Payasam",
+                "te": "సేమియా పాయసం"
+              }
+            },
+            {
+              "id": "bellam-sunnundalu",
+              "name": {
+                "en": "Bellam Sunnundalu",
+                "te": "బెల్లం సున్నుండలు"
+              }
+            },
+            {
+              "id": "sugar-gavvalu",
+              "name": {
+                "en": "Sugar Gavvalu",
+                "te": "పంచదార గవ్వలు"
+              }
+            },
+            {
+              "id": "bellam-gavvalu",
+              "name": {
+                "en": "Bellam Gavvalu",
+                "te": "బెల్లం గవ్వలు"
+              }
+            },
+            {
+              "id": "pala-kova-kajjikayalu",
+              "name": {
+                "en": "Pala Kova Kajjikayalu",
+                "te": "పాలకోవా కజ్జికాయలు"
+              }
+            },
+            {
+              "id": "kobbari-kajjikayalu",
+              "name": {
+                "en": "Coconut Kajjikayalu",
+                "te": "కొబ్బరి కజ్జికాయలు"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
