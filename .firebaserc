@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "jenceo-admin"
+  },
+  "targets": {
+    "jenceo-admin": {
+      "hosting": {
+        "restaurant-admin": [
+          "restarunt-admin"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
