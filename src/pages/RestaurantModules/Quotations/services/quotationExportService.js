@@ -142,24 +142,34 @@ export async function buildQuotationHtml(q) {
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Ramabhadra&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef2f5;color:#24313d;font-family:"Roboto",Arial,sans-serif;line-height:1.5}
+.mobile{display:none}
 .sheet{max-width:940px;margin:26px auto;background:#fff;padding:38px;border:1px solid #dce4eb;box-shadow:0 8px 30px rgba(22,42,60,.08)}
-.header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:20px;border-bottom:3px solid #173b58}
-.brand{font-size:26px;font-weight:700;color:#17415f}.address{color:#71808c;font-size:13px}.quote-heading{text-align:right}.quote-heading h1{margin:0;color:#173b58;font-size:25px;letter-spacing:1.5px}.quote-id{font-weight:700;color:#1685b7;font-size:16px}.muted{color:#74818d;font-size:12px}
+.header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-top:-38px;margin-left:-38px;margin-right:-38px;}
+.brand{font-size:26px;font-weight:700;color:#f15606}.address{color:#71808c;font-size:13px}.quote-heading{text-align:center}.quote-heading h1{color:#173b58;font-size:25px;letter-spacing:1.5px}.quote-id{font-weight:700;color:#1685b7;font-size:14px}.muted{color:#74818d;font-size:12px}
 .meta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}.panel{padding:15px 18px;background:#f5f8fa;border:1px solid #e3eaf0;border-radius:10px}.panel h2{margin:0 0 9px;color:#1685b7;font-size:13px;text-transform:uppercase;letter-spacing:.6px}.panel p{margin:3px 0;font-size:14px}
 .section{margin-top:25px}.section-title{font-size:16px;color:#173b58;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid #e1e8ed}
-.food-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.food-card{overflow:hidden;border:1px solid #dfe6eb;border-radius:9px;text-align:center;background:#fff;padding:7px;break-inside:avoid;page-break-inside:avoid}.food-card img{display:block;width:100%;height:118px;object-fit:cover;border-radius:6px;background:#f2f4f6}.food-name{font-size:13px;font-weight:600;margin-top:8px;color:#24313d}.food-telugu{font-family:"Ramabhadra","Noto Sans Telugu",sans-serif;font-size:13px;color:#647582;margin-top:2px}
+.food-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.food-card{overflow:hidden;border:1px solid #dfe6eb;border-radius:9px;text-align:center;background:#fff;padding:7px;break-inside:avoid;page-break-inside:avoid}.food-card img{display:block;width:100%;height:118px;object-fit:cover;border-radius:6px;background:#f2f4f6}.food-name{font-size:13px;font-weight:600;margin-top:8px;color:#24313d}.food-telugu{font-family:"Ramabhadra","Noto Sans Telugu",sans-serif;font-size:13px;color:#f2a92e}
 .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch;margin-top:24px}.specialties,.amounts{border:1px solid #dfe6eb;border-radius:10px;padding:15px 18px;break-inside:avoid;page-break-inside:avoid}.specialties{background:#f7faf8}.specialties h2{font-size:16px;color:#176d4c;margin:0 0 10px}.specialty{display:flex;gap:8px;align-items:flex-start;margin:7px 0;font-size:12px}.specialty .icon{font-size:15px;line-height:1.3}.te{font-family:"Ramabhadra","Noto Sans Telugu",sans-serif;color:#526879}
-.amounts{background:#f5f8fa}.amounts h2{font-size:16px;color:#173b58;margin:0 0 8px}.amount-row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:13px}.amount-row.total{border-top:1px solid #d7e1e8;margin-top:7px;padding-top:12px;font-size:18px;font-weight:700;color:#087d58}
+.amounts{background:#f5f8fa}.amounts h2{font-size:16px;color:#173b58;margin:0 0 8px}.amount-row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:13px}.amount-row.total{border-top:1px solid #d7e1e8;margin-top:7px;padding-top:12px;font-size:18px;font-weight:700;color:#05ad78}
 .terms{margin-top:25px;padding-top:15px;border-top:1px solid #dce4eb;font-size:12px;color:#65737e}.terms strong{color:#24313d}
 .footer{margin-top:26px;margin-left:-38px;margin-right:-38px;margin-bottom:-38px;padding:23px 38px;background:#343a40;color:#f4f6f7;display:flex;justify-content:space-between;gap:20px;align-items:center;font-size:12px}.footer-address{max-width:440px}.footer a{color:#b9e6fa;text-decoration:none;margin-right:13px}.footer .site{display:block;margin-top:8px;font-weight:700}
-@media(max-width:700px){.sheet{margin:0;padding:18px}.header{flex-direction:column}.quote-heading{text-align:left}.meta,.bottom-grid{grid-template-columns:1fr}.food-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.food-card img{height:105px}.footer{margin-left:-18px;margin-right:-18px;margin-bottom:-18px;padding:20px 18px;align-items:flex-start;flex-direction:column}}
+@media(max-width:700px){.sheet{margin:0;padding:15px}.header{flex-direction:column; margin-left:-18px;margin-right:-18px;margin-top:-18px;}.meta,.bottom-grid{grid-template-columns:1fr}.food-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.food-card img{height:105px}.footer{margin-left:-18px;margin-right:-18px;margin-bottom:-18px;padding:20px 18px;align-items:flex-start;flex-direction:column}.desktop{display:none}.mobile{display:block}}
 @media print{body{background:#fff}.sheet{max-width:none;margin:0;border:0;box-shadow:none}.food-card img{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body>
 <main class="sheet">
-<header class="header"><div><div class="brand">Palleturu Ruchulu</div><div class="address">Homemade taste · Freshly prepared with care</div></div><div class="quote-heading"><h1>QUOTATION</h1><div class="quote-id">${esc(q.quotationId)}</div><div class="muted">Created: ${esc(createdAt)}</div></div></header>
+<header class="header"><div>
+<a class="desktop" href="https://www.palletururuchulu.com" target="_blank" rel="noreferrer">
+    <img src="https://firebasestorage.googleapis.com/v0/b/jenceo-admin.firebasestorage.app/o/Restaurant-Admin%2FGlobal-Images%2FQuotation_Header_D.jpg?alt=media&token=5de56acd-bd85-4e21-95cf-6e58cc10c4d5" alt="Palleturi Ruchulu" style="width: 100%;">
+</a>
+
+<a class="mobile" href="https://www.palletururuchulu.com" target="_blank" rel="noreferrer">
+    <img src="https://firebasestorage.googleapis.com/v0/b/jenceo-admin.firebasestorage.app/o/Restaurant-Admin%2FGlobal-Images%2FQuotation_Header_M.jpg?alt=media&token=82d77cb2-f50f-481a-aaed-9f9f8d9c341f" alt="Palleturi Ruchulu" style="width: 100%;">
+</a>
+</div></header>
+<div class="quote-heading"><h1>QUOTATION</h1></div>
 <section class="meta">
 <div class="panel"><h2>Customer details</h2><p><strong>${esc(customerName)}</strong></p><p>${esc(q.customer?.mobile || "—")}</p><p>${esc(q.customer?.location || "—")}</p><p>Through: ${esc(through)}</p></div>
-<div class="panel"><h2>Event details</h2><p><strong>${esc(q.event?.name || "—")}</strong></p><p>Event date: ${esc(formatDisplayDate(q.event?.date))}</p><p>Status: ${esc(q.status || "—")}</p></div>
+<div class="panel"><h2>Event details</h2><p><strong>${esc(q.event?.name || "—")}</strong></p><p>Event Date: <strong> ${esc(formatDisplayDate(q.event?.date))}</strong></p><p>Status: ${esc(q.status || "—")}</p><div> <p>Quotation No: <span class="quote-id">${esc(q.quotationId)}</p>  </div><div class="muted">Created: ${esc(createdAt)}</div></div>
 </section>
 <section class="section"><h2 class="section-title">Selected food items</h2><div class="food-grid">${items.join("") || '<p>No food items selected.</p>'}</div></section>
 <section class="bottom-grid">
