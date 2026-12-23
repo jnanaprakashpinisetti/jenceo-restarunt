@@ -1,6 +1,7 @@
 {
   "hosting": {
-    "public": "build",
+    "target": "restaurant-admin",
+    "public": "dist",
     "ignore": [
       "firebase.json",
       "**/.*",
