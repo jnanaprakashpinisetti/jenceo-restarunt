@@ -25,7 +25,7 @@ function loadImage(source) {
 
 async function createCompactFallbackImage() {
   const image = await loadImage(foodImage);
-  const maxDimension = 640;
+  const maxDimension = 420;
   const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
@@ -39,7 +39,7 @@ async function createCompactFallbackImage() {
   // Keep the fallback small enough that the HTML stays compact when shared.
   let quality = 0.68;
   let result = canvas.toDataURL("image/jpeg", quality);
-  while (result.length > 75 * 1024 && quality > 0.28) {
+  while (result.length > 30 * 1024 && quality > 0.28) {
     quality -= 0.1;
     result = canvas.toDataURL("image/jpeg", quality);
   }
@@ -53,77 +53,137 @@ function getFallbackImage() {
   return fallbackImagePromise;
 }
 
-async function imageForExport(item) {
-  let raw = item?.imageUrl || item?.image?.url || item?.image || item?.photoUrl || "";
-  if (!raw && item?.imagePath && storage) {
-    try { raw = await getDownloadURL(storageRef(storage, item.imagePath)); } catch { raw = ""; }
+// Exported quotations are standalone files. Every selected image is embedded
+// as a data URI so WhatsApp's local HTML viewer does not need Firebase access.
+const QUOTATION_HEADER_DESKTOP_PATH = "Restaurant-Admin/Global-Images/Quotation_Header_D.jpg";
+const QUOTATION_HEADER_MOBILE_PATH = "Restaurant-Admin/Global-Images/Quotation_Header_M.jpg";
+
+async function resolveStorageUrl(path) {
+  if (!storage) throw new Error("Firebase Storage is not configured.");
+  return getDownloadURL(storageRef(storage, String(path).replace(/^\/+/, "")));
+}
+
+async function compactImageDataUrl(source, maxDimension = 1200, quality = 0.78, maxBytes = 180 * 1024) {
+  if (!source) return "";
+  if (String(source).startsWith("data:image/")) {
+    const image = await loadImage(source);
+    source = image;
   }
-  if (!raw) return "";
-  if (typeof raw === "object") {
+
+  let image;
+  let objectUrl = "";
+  if (typeof source === "string") {
+    const response = await fetch(source, {
+      method: "GET",
+      mode: "cors",
+      credentials: "omit",
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`Image request failed (HTTP ${response.status}).`);
+    const blob = await response.blob();
+    if (!blob.type.startsWith("image/")) throw new Error("Storage did not return an image.");
+    objectUrl = URL.createObjectURL(blob);
+    image = await loadImage(objectUrl);
+  } else {
+    image = source;
+  }
+
+  try {
+    const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round((image.naturalWidth || image.width) * scale));
+    canvas.height = Math.max(1, Math.round((image.naturalHeight || image.height) * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Image compression is not supported in this browser.");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    let result = canvas.toDataURL("image/jpeg", quality);
+    while (result.length > maxBytes && quality > 0.30) {
+      quality -= 0.08;
+      result = canvas.toDataURL("image/jpeg", quality);
+    }
+    return result;
+  } finally {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
+}
+
+function createBrandHeaderFallback() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 180;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "";
+  const gradient = ctx.createLinearGradient(0, 0, 1200, 0);
+  gradient.addColorStop(0, "#7d1016");
+  gradient.addColorStop(1, "#a51d22");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 1200, 180);
+  ctx.fillStyle = "#f3c44e";
+  ctx.fillRect(0, 168, 1200, 12);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 58px Arial, sans-serif";
+  ctx.fillText("PALLETURU RUCHULU", 52, 90);
+  ctx.font = "28px Arial, sans-serif";
+  ctx.fillText("Traditional Taste • Freshly Prepared", 56, 136);
+  return canvas.toDataURL("image/jpeg", 0.78);
+}
+
+async function imageForExport(item, fallbackImage) {
+  const candidates = [];
+  const raw = item?.imageUrl || item?.image?.url || item?.image || item?.photoUrl || "";
+  if (typeof raw === "string" && raw) candidates.push(raw);
+  else if (raw && typeof raw === "object") {
     const candidate = raw.downloadURL || raw.url || raw.src || "";
-    if (!candidate) return "";
-    return imageForExport({ imageUrl: candidate });
+    if (candidate) candidates.push(candidate);
   }
-  const source = String(raw);
-  if (source.startsWith("data:image/")) {
+  if (item?.imagePath) {
+    try { candidates.push(await resolveStorageUrl(item.imagePath)); } catch (error) {
+      console.warn("Could not resolve food image path", item.imagePath, error);
+    }
+  }
+
+  for (const candidate of candidates) {
     try {
-      const image = await loadImage(source);
-      const maxDimension = 900;
-      const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-      const context = canvas.getContext("2d");
-      if (!context) return source;
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/jpeg", 0.62);
-    } catch { return ""; }
+      let url = candidate;
+      if (url.startsWith("gs://")) {
+        const bucketPath = url.replace(/^gs:\/\/[^/]+\//, "");
+        url = await resolveStorageUrl(bucketPath);
+      }
+      if (url.startsWith("data:image/")) return await compactImageDataUrl(url, 900, 0.62, 55 * 1024);
+      if (/^https?:\/\//i.test(url)) return await compactImageDataUrl(url, 900, 0.62, 55 * 1024);
+    } catch (error) {
+      console.warn(`Food image could not be embedded: ${item?.name?.en || item?.name || "menu item"}`, error);
+    }
   }
-  if (source.startsWith("gs://")) {
-    try {
-      if (!storage) return "";
-      const bucketPath = source.replace(/^gs:\/\/[^/]+\//, "");
-      return await getDownloadURL(storageRef(storage, bucketPath));
-    } catch { return ""; }
-  }
-  if (/^https?:\/\//i.test(source)) {
-    // Embed a compact copy when the browser permits CORS. If it does not, keep
-    // the signed Firebase download URL; ordinary <img> requests can still load it.
-    try {
-      const response = await fetch(source, { mode: "cors", cache: "force-cache" });
-      if (!response.ok) throw new Error("Image download failed");
-      const blob = await response.blob();
-      if (!blob.type.startsWith("image/")) throw new Error("Not an image");
-      const objectUrl = URL.createObjectURL(blob);
-      try {
-        const image = await loadImage(objectUrl);
-        const scale = Math.min(1, 900 / Math.max(image.naturalWidth, image.naturalHeight));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-        const context = canvas.getContext("2d");
-        if (!context) return source;
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        let quality = 0.62;
-        let data = canvas.toDataURL("image/jpeg", quality);
-        while (data.length > 60 * 1024 && quality > 0.28) {
-          quality -= 0.08;
-          data = canvas.toDataURL("image/jpeg", quality);
-        }
-        return data;
-      } finally { URL.revokeObjectURL(objectUrl); }
-    } catch { return source; }
-  }
-  return "";
+  // A self-contained fallback is better than a broken remote image in WhatsApp.
+  return fallbackImage || "";
 }
 
 export async function buildQuotationHtml(q) {
+  if (!q) throw new Error("Please open a quotation before exporting.");
   const fallbackImage = await getFallbackImage();
+  const brandFallback = createBrandHeaderFallback();
+  let desktopHeaderImage = brandFallback;
+  let mobileHeaderImage = brandFallback;
+
+  // Header fetch failures must not block HTML/PDF downloads. The fallback is
+  // embedded locally; after bucket CORS is enabled, the real banners are used.
+  const headerResults = await Promise.allSettled([
+    resolveStorageUrl(QUOTATION_HEADER_DESKTOP_PATH).then((url) => compactImageDataUrl(url, 1600, 0.82, 180 * 1024)),
+    resolveStorageUrl(QUOTATION_HEADER_MOBILE_PATH).then((url) => compactImageDataUrl(url, 1600, 0.82, 180 * 1024)),
+  ]);
+  if (headerResults[0].status === "fulfilled") desktopHeaderImage = headerResults[0].value;
+  else console.warn("Desktop quotation header could not be embedded; using local branded fallback.", headerResults[0].reason);
+  if (headerResults[1].status === "fulfilled") mobileHeaderImage = headerResults[1].value;
+  else console.warn("Mobile quotation header could not be embedded; using local branded fallback.", headerResults[1].reason);
+
   const items = await Promise.all((q.items || []).map(async (item) => {
-    const image = await imageForExport(item);
+    const image = await imageForExport(item, fallbackImage);
     return `
     <article class="food-card">
-      <img src="${esc(image || fallbackImage)}" data-fallback="quotation-fallback" alt="${esc(item.name?.en || "Food item")}" loading="lazy">
+      <img src="${esc(image || fallbackImage)}" data-fallback="quotation-fallback" alt="${esc(item.name?.en || "Food item")}" loading="eager">
       <div class="food-name">${esc(item.name?.en || "—")}</div>
       <div class="food-telugu">${esc(item.name?.te || "")}</div>
     </article>`;
@@ -142,9 +202,9 @@ export async function buildQuotationHtml(q) {
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Ramabhadra&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef2f5;color:#24313d;font-family:"Roboto",Arial,sans-serif;line-height:1.5}
-.mobile{display:none}
+.header-banner .header-image.mobile{display:none}
 .sheet{max-width:940px;margin:26px auto;background:#fff;padding:38px;border:1px solid #dce4eb;box-shadow:0 8px 30px rgba(22,42,60,.08)}
-.header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-top:-38px;margin-left:-38px;margin-right:-38px;}
+.header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-top:-38px;margin-left:-38px;margin-right:-38px}.header-banner{width:100%}.header-banner .header-image{display:block;width:100%;height:auto;max-height:190px;object-fit:contain;border:0;text-decoration:none}
 .brand{font-size:26px;font-weight:700;color:#f15606}.address{color:#71808c;font-size:13px}.quote-heading{text-align:center}.quote-heading h1{color:#173b58;font-size:25px;letter-spacing:1.5px}.quote-id{font-weight:700;color:#1685b7;font-size:14px}.muted{color:#74818d;font-size:12px}
 .meta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}.panel{padding:15px 18px;background:#f5f8fa;border:1px solid #e3eaf0;border-radius:10px}.panel h2{margin:0 0 9px;color:#1685b7;font-size:13px;text-transform:uppercase;letter-spacing:.6px}.panel p{margin:3px 0;font-size:14px}
 .section{margin-top:25px}.section-title{font-size:16px;color:#173b58;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid #e1e8ed}
@@ -153,18 +213,25 @@ export async function buildQuotationHtml(q) {
 .amounts{background:#f5f8fa}.amounts h2{font-size:16px;color:#173b58;margin:0 0 8px}.amount-row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:13px}.amount-row.total{border-top:1px solid #d7e1e8;margin-top:7px;padding-top:12px;font-size:18px;font-weight:700;color:#05ad78}
 .terms{margin-top:25px;padding-top:15px;border-top:1px solid #dce4eb;font-size:12px;color:#65737e}.terms strong{color:#24313d}
 .footer{margin-top:26px;margin-left:-38px;margin-right:-38px;margin-bottom:-38px;padding:23px 38px;background:#343a40;color:#f4f6f7;display:flex;justify-content:space-between;gap:20px;align-items:center;font-size:12px}.footer-address{max-width:440px}.footer a{color:#b9e6fa;text-decoration:none;margin-right:13px}.footer .site{display:block;margin-top:8px;font-weight:700}
-@media(max-width:700px){.sheet{margin:0;padding:15px}.header{flex-direction:column; margin-left:-18px;margin-right:-18px;margin-top:-18px;}.meta,.bottom-grid{grid-template-columns:1fr}.food-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.food-card img{height:105px}.footer{margin-left:-18px;margin-right:-18px;margin-bottom:-18px;padding:20px 18px;align-items:flex-start;flex-direction:column}.desktop{display:none}.mobile{display:block}}
+@media(max-width:700px){.sheet{margin:0;padding:15px}.header{flex-direction:column; margin-left:-18px;margin-right:-18px;margin-top:-18px;}.meta,.bottom-grid{grid-template-columns:1fr}.food-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.food-card img{height:105px}.footer{margin-left:-18px;margin-right:-18px;margin-bottom:-18px;padding:20px 18px;align-items:flex-start;flex-direction:column}.header-banner .header-image.desktop{display:none}.header-banner .header-image.mobile{display:block}}
 @media print{body{background:#fff}.sheet{max-width:none;margin:0;border:0;box-shadow:none}.food-card img{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body>
 <main class="sheet">
-<header class="header"><div>
-<a class="desktop" href="https://www.palletururuchulu.com" target="_blank" rel="noreferrer">
-    <img src="https://firebasestorage.googleapis.com/v0/b/jenceo-admin.firebasestorage.app/o/Restaurant-Admin%2FGlobal-Images%2FQuotation_Header_D.jpg?alt=media&token=5de56acd-bd85-4e21-95cf-6e58cc10c4d5" alt="Palleturi Ruchulu" style="width: 100%;">
-</a>
-
-<a class="mobile" href="https://www.palletururuchulu.com" target="_blank" rel="noreferrer">
-    <img src="https://firebasestorage.googleapis.com/v0/b/jenceo-admin.firebasestorage.app/o/Restaurant-Admin%2FGlobal-Images%2FQuotation_Header_M.jpg?alt=media&token=82d77cb2-f50f-481a-aaed-9f9f8d9c341f" alt="Palleturi Ruchulu" style="width: 100%;">
-</a>
+<header class="header"><div class="header-banner">
+<img
+  class="desktop header-image"
+  src="${desktopHeaderImage}"
+  alt="Palleturu Ruchulu desktop quotation header"
+  loading="eager"
+  decoding="sync"
+>
+<img
+  class="mobile header-image"
+  src="${mobileHeaderImage}"
+  alt="Palleturu Ruchulu mobile quotation header"
+  loading="eager"
+  decoding="sync"
+>
 </div></header>
 <div class="quote-heading"><h1>QUOTATION</h1></div>
 <section class="meta">
@@ -218,6 +285,7 @@ export function quotationFileName(q, extension = "pdf") {
 export async function downloadQuotationHtml(q) {
   const blob = await createQuotationHtmlBlob(q);
   downloadBlob(blob, quotationFileName(q, "html"));
+  return { downloaded: true, type: "html", size: blob.size };
 }
 
 export async function createQuotationHtmlBlob(q) {
@@ -229,66 +297,101 @@ export async function shareQuotationHtml(q) {
   const blob = await createQuotationHtmlBlob(q);
   const file = new File([blob], quotationFileName(q, "html"), { type: "text/html" });
   if (navigator.share && navigator.canShare?.({ files: [file] })) {
-    await navigator.share({ title: `${q.quotationId} - Quotation`, text: `Quotation for ${q.customer?.name || "Customer"}`, files: [file] });
-    return { shared: true, type: "html" };
+    try {
+      await navigator.share({ title: `${q.quotationId} - Quotation`, text: `Quotation for ${q.customer?.name || "Customer"}`, files: [file] });
+      return { shared: true, type: "html" };
+    } catch (error) {
+      if (error?.name === "AbortError") throw error;
+      // Some mobile browsers lose the share gesture while the file is built.
+      // Fall back to a normal download so the user can attach it in WhatsApp.
+    }
   }
   downloadBlob(blob, quotationFileName(q, "html"));
   return { shared: false, downloaded: true, type: "html" };
 }
 
 function downloadBlob(blob, filename) {
+  if (!(blob instanceof Blob) || !blob.size) throw new Error("The export file is empty. Please try again.");
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = filename;
+  anchor.rel = "noopener";
+  anchor.style.display = "none";
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+  // Keep the object URL alive long enough for mobile browsers to start saving.
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 async function createQuotationPdfBlob(q) {
-  // html2pdf.js is already used by this application's document/PDF workflows.
-  // Lazy-load it so the quotation module does not increase the initial bundle.
   const imported = await import("html2pdf.js");
   const html2pdf = imported.default || imported;
+  if (typeof html2pdf !== "function") throw new Error("PDF generator could not be loaded. Run npm install and restart the app.");
+
   const html = await buildQuotationHtml(q);
+  const parsedHtml = new DOMParser().parseFromString(html, "text/html");
   const wrapper = document.createElement("div");
   wrapper.style.position = "fixed";
-  wrapper.style.left = "-100000px";
+  wrapper.style.left = "0";
   wrapper.style.top = "0";
   wrapper.style.width = "940px";
+  wrapper.style.maxWidth = "940px";
   wrapper.style.background = "#ffffff";
-  wrapper.innerHTML = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || html;
+  wrapper.style.zIndex = "-1000";
+  wrapper.style.pointerEvents = "none";
+
+  const embeddedStyles = Array.from(parsedHtml.querySelectorAll("style"))
+    .map((styleElement) => styleElement.textContent || "")
+    .join("\n");
+  const pdfStyles = document.createElement("style");
+  pdfStyles.textContent = `${embeddedStyles}
+    .sheet{width:940px!important;max-width:940px!important;margin:0!important;box-shadow:none!important}
+    .desktop{display:block!important}.mobile{display:none!important}
+    img{max-width:100%;}
+  `;
+  wrapper.appendChild(pdfStyles);
+  const content = document.createElement("div");
+  content.innerHTML = parsedHtml.body?.innerHTML || "";
+  wrapper.appendChild(content);
   document.body.appendChild(wrapper);
 
   try {
     if (document.fonts?.ready) await document.fonts.ready;
     const images = Array.from(wrapper.querySelectorAll("img"));
-    await Promise.all(images.map((image) => {
-      if (image.complete) return Promise.resolve();
-      return new Promise((resolve) => {
-        image.onload = resolve;
-        image.onerror = resolve;
-      });
+    await Promise.all(images.map(async (image) => {
+      if (!image.complete) {
+        await new Promise((resolve) => {
+          image.onload = resolve;
+          image.onerror = resolve;
+        });
+      }
+      if (typeof image.decode === "function") {
+        try { await image.decode(); } catch { /* the embedded fallback is already in the HTML */ }
+      }
     }));
 
     const options = {
       margin: [8, 8, 10, 8],
-      image: { type: "jpeg", quality: 0.76 },
+      filename: quotationFileName(q, "pdf"),
+      image: { type: "jpeg", quality: 0.78 },
       html2canvas: {
-        scale: 1.35,
-        useCORS: true,
+        scale: 1.5,
+        useCORS: false,
         allowTaint: false,
         backgroundColor: "#ffffff",
         logging: false,
-        imageTimeout: 12000,
+        imageTimeout: 15000,
+        windowWidth: 1000,
       },
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait", compress: true },
       pagebreak: { mode: ["css", "legacy"], avoid: [".food-card", ".specialties", ".amounts"] },
     };
     const pdf = await html2pdf().set(options).from(wrapper).toPdf().get("pdf");
-    return pdf.output("blob");
+    const blob = pdf.output("blob");
+    if (!blob?.size) throw new Error("PDF generation returned an empty file.");
+    return blob;
   } finally {
     wrapper.remove();
   }
@@ -297,17 +400,23 @@ async function createQuotationPdfBlob(q) {
 export async function downloadQuotationPdf(q) {
   const blob = await createQuotationPdfBlob(q);
   downloadBlob(blob, quotationFileName(q, "pdf"));
+  return { downloaded: true, type: "pdf", size: blob.size };
 }
 
 export async function shareQuotationPdf(q) {
   const blob = await createQuotationPdfBlob(q);
   const file = new File([blob], quotationFileName(q, "pdf"), { type: "application/pdf" });
   if (navigator.share && navigator.canShare?.({ files: [file] })) {
-    await navigator.share({
-      title: `${q.customer?.name || "Customer"} - ${q.quotationId}`,
-      files: [file],
-    });
-    return;
+    try {
+      await navigator.share({
+        title: `${q.customer?.name || "Customer"} - ${q.quotationId}`,
+        files: [file],
+      });
+      return { shared: true, type: "pdf" };
+    } catch (error) {
+      if (error?.name === "AbortError") throw error;
+      // If the browser rejects the delayed share gesture, download instead.
+    }
   }
   downloadBlob(blob, file.name);
   return { shared: false, downloaded: true, type: "pdf" };
