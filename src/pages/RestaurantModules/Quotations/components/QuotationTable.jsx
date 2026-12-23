@@ -5,15 +5,20 @@ export default function QuotationTable({ rows, onView, onEdit, onDelete }) {
   return <div className="table-responsive">
     <table className="table table-dark table-hover align-middle quote-table">
       <thead><tr>
-        <th>Quot ID</th><th>Customer</th><th>Event Name</th><th>Mobile</th><th>Items</th><th>Amount</th><th>Status</th><th>Through</th><th>Reminder</th><th>Actions</th>
+        <th>Quot ID</th><th>Customer</th><th>Event Name</th><th>Contact</th><th>Items</th><th>Amount</th><th>Status</th><th>Through</th><th>Reminder</th><th>Actions</th>
       </tr></thead>
       <tbody>
         {rows.map((q) => <tr key={q.key} className="admin-table__clickable" onClick={() => onView(q)}>
           <td><strong>{q.quotationId}</strong><span className="small d-block opacity-50">{q.audit?.createdAt ? new Date(q.audit.createdAt).toLocaleDateString("en-IN") : "—"}</span></td>
           <td>{q.customer?.name || "—"}</td>
           <td>{q.event?.name || "—"}<small className="d-block text-muted">{formatDisplayDate(q.event?.date)}</small></td>
-          <td><a href={`tel:${q.customer?.mobile || ""}`} onClick={(e) => e.stopPropagation()}>{q.customer?.mobile || "—"}</a>
-            {q.customer?.mobile && <a className="ms-2 text-warning" target="_blank" rel="noreferrer" href={`https://wa.me/91${String(q.customer.mobile).replace(/\D/g, "")}`} onClick={(e) => e.stopPropagation()}>WAP</a>}
+          <td>
+            {q.customer?.mobile ? (
+              <div className="d-flex align-items-center gap-2">
+                <a className="btn btn-sm btn-outline-info" href={`tel:${q.customer.mobile}`} title={`Call ${q.customer.mobile}`} aria-label="Call customer" onClick={(e) => e.stopPropagation()}><i className="bi bi-telephone-fill" /></a>
+                <a className="btn btn-sm btn-outline-success" target="_blank" rel="noreferrer" href={`https://wa.me/91${String(q.customer.mobile).replace(/\D/g, "")}`} title="WhatsApp customer" aria-label="WhatsApp customer" onClick={(e) => e.stopPropagation()}><i className="bi bi-whatsapp" /></a>
+              </div>
+            ) : "—"}
           </td>
           <td>{q.items?.length || 0}</td>
           <td>{formatINR(q.pricing?.finalAmount)}</td>

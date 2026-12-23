@@ -83,7 +83,7 @@ export default function QuotationDetails({
             <h4>Selected food items ({grouped.length})</h4>
             <div className="row g-2">
               {grouped.map((item) => (
-                <div className="col-md-6" key={item.itemId}>
+                <div className="col-md-3 col-6" key={item.itemId}>
                   <div className="quote-detail-item">
                     <img src={item.imageUrl || foodImage} alt={item.name?.en || "Food item"} />
                     <strong>{item.name?.en}</strong>

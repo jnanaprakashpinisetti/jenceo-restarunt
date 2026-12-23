@@ -213,7 +213,7 @@ export async function buildQuotationHtml(q) {
 .amounts{background:#f5f8fa}.amounts h2{font-size:16px;color:#173b58;margin:0 0 8px}.amount-row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:13px}.amount-row.total{border-top:1px solid #d7e1e8;margin-top:7px;padding-top:12px;font-size:18px;font-weight:700;color:#05ad78}
 .terms{margin-top:25px;padding-top:15px;border-top:1px solid #dce4eb;font-size:12px;color:#65737e}.terms strong{color:#24313d}
 .footer{margin-top:26px;margin-left:-38px;margin-right:-38px;margin-bottom:-38px;padding:23px 38px;background:#343a40;color:#f4f6f7;display:flex;justify-content:space-between;gap:20px;align-items:center;font-size:12px}.footer-address{max-width:440px}.footer a{color:#b9e6fa;text-decoration:none;margin-right:13px}.footer .site{display:block;margin-top:8px;font-weight:700}
-@media(max-width:700px){.sheet{margin:0;padding:15px}.header{flex-direction:column; margin-left:-18px;margin-right:-18px;margin-top:-18px;}.meta,.bottom-grid{grid-template-columns:1fr}.food-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.food-card img{height:105px}.footer{margin-left:-18px;margin-right:-18px;margin-bottom:-18px;padding:20px 18px;align-items:flex-start;flex-direction:column}.header-banner .header-image.desktop{display:none}.header-banner .header-image.mobile{display:block}}
+@media(max-width:991px){.sheet{margin:0;padding:15px}.header{flex-direction:column; margin-left:-18px;margin-right:-18px;margin-top:-18px;}.meta,.bottom-grid{grid-template-columns:1fr}.food-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.food-card img{height:105px}.footer{margin-left:-18px;margin-right:-18px;margin-bottom:-18px;padding:20px 18px;align-items:flex-start;flex-direction:column}.header-banner .header-image.desktop{display:none}.header-banner .header-image.mobile{display:block}}
 @media print{body{background:#fff}.sheet{max-width:none;margin:0;border:0;box-shadow:none}.food-card img{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body>
 <main class="sheet">
@@ -294,20 +294,33 @@ export async function createQuotationHtmlBlob(q) {
 }
 
 export async function shareQuotationHtml(q) {
-  const blob = await createQuotationHtmlBlob(q);
-  const file = new File([blob], quotationFileName(q, "html"), { type: "text/html" });
-  if (navigator.share && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ title: `${q.quotationId} - Quotation`, text: `Quotation for ${q.customer?.name || "Customer"}`, files: [file] });
-      return { shared: true, type: "html" };
-    } catch (error) {
-      if (error?.name === "AbortError") throw error;
-      // Some mobile browsers lose the share gesture while the file is built.
-      // Fall back to a normal download so the user can attach it in WhatsApp.
+  // Reserve a browser tab synchronously from the click gesture. It is only
+  // navigated to WhatsApp when native file sharing is unavailable.
+  const shareTab = typeof window !== "undefined" ? window.open("about:blank", "_blank") : null;
+  try {
+    const blob = await createQuotationHtmlBlob(q);
+    const file = new File([blob], quotationFileName(q, "html"), { type: "text/html" });
+    if (navigator.share && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ title: `${q.quotationId} - Quotation`, text: `Quotation for ${q.customer?.name || "Customer"}`, files: [file] });
+        shareTab?.close();
+        return { shared: true, type: "html" };
+      } catch (error) {
+        if (error?.name === "AbortError") throw error;
+      }
     }
+    downloadBlob(blob, quotationFileName(q, "html"));
+    const message = `${q.quotationId} - Quotation for ${q.customer?.name || "Customer"}. Please find the quotation file attached.`;
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    if (shareTab && !shareTab.closed) shareTab.location.href = whatsappUrl;
+    else if (navigator.share) {
+      try { await navigator.share({ title: `${q.quotationId} - Quotation`, text: message }); } catch (error) { if (error?.name === "AbortError") throw error; }
+    }
+    return { shared: Boolean(shareTab), downloaded: true, type: "html", attachmentRequiresManualSelection: true };
+  } catch (error) {
+    shareTab?.close();
+    throw error;
   }
-  downloadBlob(blob, quotationFileName(q, "html"));
-  return { shared: false, downloaded: true, type: "html" };
 }
 
 function downloadBlob(blob, filename) {
@@ -333,13 +346,17 @@ async function createQuotationPdfBlob(q) {
   const html = await buildQuotationHtml(q);
   const parsedHtml = new DOMParser().parseFromString(html, "text/html");
   const wrapper = document.createElement("div");
+  // html2canvas cannot reliably rasterize an element behind the document
+  // (negative z-index produced blank PDFs in Chrome/Safari). Keep the render
+  // tree in the visible document layer until the PDF blob has been created.
   wrapper.style.position = "fixed";
   wrapper.style.left = "0";
   wrapper.style.top = "0";
   wrapper.style.width = "940px";
   wrapper.style.maxWidth = "940px";
+  wrapper.style.minHeight = "100vh";
   wrapper.style.background = "#ffffff";
-  wrapper.style.zIndex = "-1000";
+  wrapper.style.zIndex = "2147483000";
   wrapper.style.pointerEvents = "none";
 
   const embeddedStyles = Array.from(parsedHtml.querySelectorAll("style"))
@@ -372,13 +389,17 @@ async function createQuotationPdfBlob(q) {
       }
     }));
 
+    // Allow the browser one paint cycle after image/font decoding so the
+    // canvas sees the fully populated quotation rather than an empty frame.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
     const options = {
       margin: [8, 8, 10, 8],
       filename: quotationFileName(q, "pdf"),
       image: { type: "jpeg", quality: 0.78 },
       html2canvas: {
         scale: 1.5,
-        useCORS: false,
+        useCORS: true,
         allowTaint: false,
         backgroundColor: "#ffffff",
         logging: false,
@@ -404,22 +425,31 @@ export async function downloadQuotationPdf(q) {
 }
 
 export async function shareQuotationPdf(q) {
-  const blob = await createQuotationPdfBlob(q);
-  const file = new File([blob], quotationFileName(q, "pdf"), { type: "application/pdf" });
-  if (navigator.share && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({
-        title: `${q.customer?.name || "Customer"} - ${q.quotationId}`,
-        files: [file],
-      });
-      return { shared: true, type: "pdf" };
-    } catch (error) {
-      if (error?.name === "AbortError") throw error;
-      // If the browser rejects the delayed share gesture, download instead.
+  const shareTab = typeof window !== "undefined" ? window.open("about:blank", "_blank") : null;
+  try {
+    const blob = await createQuotationPdfBlob(q);
+    const file = new File([blob], quotationFileName(q, "pdf"), { type: "application/pdf" });
+    if (navigator.share && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ title: `${q.customer?.name || "Customer"} - ${q.quotationId}`, files: [file] });
+        shareTab?.close();
+        return { shared: true, type: "pdf" };
+      } catch (error) {
+        if (error?.name === "AbortError") throw error;
+      }
     }
+    downloadBlob(blob, file.name);
+    const message = `${q.quotationId} - Quotation for ${q.customer?.name || "Customer"}. Please find the quotation PDF attached.`;
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    if (shareTab && !shareTab.closed) shareTab.location.href = whatsappUrl;
+    else if (navigator.share) {
+      try { await navigator.share({ title: `${q.quotationId} - Quotation`, text: message }); } catch (error) { if (error?.name === "AbortError") throw error; }
+    }
+    return { shared: Boolean(shareTab), downloaded: true, type: "pdf", attachmentRequiresManualSelection: true };
+  } catch (error) {
+    shareTab?.close();
+    throw error;
   }
-  downloadBlob(blob, file.name);
-  return { shared: false, downloaded: true, type: "pdf" };
 }
 
 // Backward-compatible name: Share now shares/downloads a compact PDF, not HTML.
