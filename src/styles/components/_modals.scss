@@ -119,3 +119,9 @@
 .admin-modal__body .text-danger { color: #ef6262 !important; }
 .admin-modal__body .text-warning { color: #e7ad38 !important; }
 .admin-modal__body .text-info { color: #46b9e8 !important; }
+
+.admin-modal-confirm-backdrop {
+    position: fixed; inset: 0; z-index: 1060; display: grid; place-items: center;
+    padding: 18px; background: rgba(0,0,0,.58);
+}
+.admin-modal-confirm { width: min(100%, 440px); }

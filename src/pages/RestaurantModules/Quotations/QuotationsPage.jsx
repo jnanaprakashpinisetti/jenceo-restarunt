@@ -16,7 +16,9 @@ import {
 } from "./services/quotationService";
 import {
   downloadQuotationHtml,
-  printQuotation,
+  downloadQuotationPdf,
+  shareQuotationHtml,
+  shareQuotationPdf,
 } from "./services/quotationExportService";
 import { localDate } from "./utils/quotationHelpers";
 import "./QuotationsPage.scss";
@@ -52,6 +54,13 @@ export default function QuotationsPage() {
   useEffect(() => {
     refresh();
   }, [refresh]);
+  // Re-check expired failed quotations while this page remains open.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      getQuotations().then(setRows).catch((e) => setError(e.message || "Unable to refresh quotations."));
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const dateCounts = useMemo(() => {
     const today = localDate();
     const tomorrowDate = new Date();
@@ -100,7 +109,7 @@ export default function QuotationsPage() {
         ? Number(b.pricing?.finalAmount || 0) -
           Number(a.pricing?.finalAmount || 0)
         : sort === "event"
-        ? String(a.event?.date || "").localeCompare(String(b.event?.date || ""))
+        ? String(b.event?.date || "").localeCompare(String(a.event?.date || ""))
         : Number(b.audit?.createdAt || 0) - Number(a.audit?.createdAt || 0)
     );
     return result;
@@ -120,12 +129,8 @@ export default function QuotationsPage() {
     try {
       if (active?.key) await updateQuotation(active.key, payload, user, active);
       else await createQuotation(payload, user);
-      setModal("");
-      setNotice(
-        active?.key
-          ? "Quotation updated successfully."
-          : "Quotation created successfully."
-      );
+      setNotice(active?.key ? "Quotation updated successfully." : "Quotation created successfully.");
+      setModal("message");
       await refresh();
     } catch (e) {
       setError(
@@ -166,19 +171,25 @@ export default function QuotationsPage() {
     setActive(quotation);
     setModal("details");
   };
-  const exportHtml = () => {
-    try {
-      downloadQuotationHtml(active);
-    } catch (e) {
-      setError(e.message);
-    }
+  const exportHtml = async () => {
+    try { await downloadQuotationHtml(active); }
+    catch (e) { setError(e.message || "Could not download quotation HTML."); }
   };
-  const doPrint = () => {
+  const exportPdf = async () => {
+    try { await downloadQuotationPdf(active); }
+    catch (e) { setError(e.message || "Could not download quotation PDF."); }
+  };
+  const doShareHtml = async () => {
     try {
-      printQuotation(active);
-    } catch (e) {
-      setError(e.message);
-    }
+      const result = await shareQuotationHtml(active);
+      if (result?.downloaded) { setNotice("HTML sharing is not supported on this browser. The HTML file was downloaded instead."); setModal("message"); }
+    } catch (e) { if (e?.name !== "AbortError") setError(e.message || "Could not share quotation HTML."); }
+  };
+  const doSharePdf = async () => {
+    try {
+      const result = await shareQuotationPdf(active);
+      if (result?.downloaded) { setNotice("PDF sharing is not supported on this browser. The PDF file was downloaded instead."); setModal("message"); }
+    } catch (e) { if (e?.name !== "AbortError") setError(e.message || "Could not share quotation PDF."); }
   };
   return (
     <PageContainer>
@@ -190,22 +201,7 @@ export default function QuotationsPage() {
             ＋ New Quotation
           </button>
         </div>
-        {error && (
-          <div className="alert alert-danger" role="alert">
-            {error}
-          </div>
-        )}
-        {notice && (
-          <div className="alert alert-success" role="status">
-            {notice}
-            <button
-              type="button"
-              className="btn-close float-end"
-              aria-label="Dismiss"
-              onClick={() => setNotice("")}
-            />
-          </div>
-        )}
+        {error && <div className="quote-inline-message quote-inline-message--error" role="alert">{error}<button type="button" aria-label="Dismiss" onClick={() => setError("")}>×</button></div>}
         <div className="quote-date-stats">
           {[
             { key: "Overdue", count: dateCounts.overdue, style: "overdue" },
@@ -366,18 +362,14 @@ export default function QuotationsPage() {
           quotation={active}
           onClose={() => setModal("")}
           onEdit={() => openEdit(active)}
-          onPrint={doPrint}
+          onShareHtml={doShareHtml}
+          onSharePdf={doSharePdf}
+          onDownloadHtml={exportHtml}
+          onDownloadPdf={exportPdf}
         />
-        {active && (
-          <div className="d-flex justify-content-end mt-2">
-            <button
-              className="btn btn-sm btn-outline-info"
-              onClick={exportHtml}
-            >
-              Download HTML
-            </button>
-          </div>
-        )}
+      </Modal>
+      <Modal open={modal === "message"} onClose={() => { setModal(""); setNotice(""); }} title="Quotation saved" size="sm" confirmBeforeClose={false}>
+        <div className="text-center py-3"><div className="text-success fs-1 mb-2"><i className="bi bi-check-circle-fill" /></div><p className="mb-3">{notice}</p><button className="btn btn-warning" onClick={() => { setModal(""); setNotice(""); }}>Done</button></div>
       </Modal>
       <Modal
         open={modal === "delete"}
@@ -393,7 +385,7 @@ export default function QuotationsPage() {
             <textarea className="form-control" rows="4" value={deleteReason} onChange={(event) => setDeleteReason(event.target.value)} placeholder="Enter the reason…" />
           </label>
           <div className="d-flex justify-content-end gap-2 mt-3">
-            <button type="button" className="btn btn-outline-secondary" disabled={saving} onClick={() => setModal("")}>Cancel</button>
+            <button type="button" data-modal-close className="btn btn-outline-secondary" disabled={saving} onClick={() => setModal("")}>Cancel</button>
             <button type="button" className="btn btn-danger" disabled={saving || !deleteReason.trim()} onClick={confirmDelete}>{saving ? "Moving…" : "Confirm & Move"}</button>
           </div>
         </div>

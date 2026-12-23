@@ -1,11 +1,14 @@
 import React from "react";
 import { formatINR, formatDisplayDate, getReminderStatus } from "../utils/quotationHelpers";
-const foodImage = "https://firebasestorage.googleapis.com/v0/b/jenceo-admin.firebasestorage.app/o/Restaurant-Admin%2FFood-Images%2FSample_Food_Image.png?alt=media&token=1e2e2681-92e6-4ea9-9859-4eb460b1ebd7"
+import foodImage from "../../../../assets/images/food_Image.png";
 export default function QuotationDetails({
   quotation,
   onClose,
   onEdit,
-  onPrint,
+  onShareHtml,
+  onSharePdf,
+  onDownloadHtml,
+  onDownloadPdf,
 }) {
   if (!quotation) return null;
   const q = quotation;
@@ -82,6 +85,7 @@ export default function QuotationDetails({
               {grouped.map((item) => (
                 <div className="col-md-6" key={item.itemId}>
                   <div className="quote-detail-item">
+                    <img src={item.imageUrl || foodImage} alt={item.name?.en || "Food item"} />
                     <strong>{item.name?.en}</strong>
                     {item.name?.te && <span>{item.name.te}</span>}
 
@@ -122,28 +126,12 @@ export default function QuotationDetails({
         </div>
       </div>
       <div className="d-flex justify-content-end flex-wrap gap-2 mt-3">
-        <button className="btn btn-outline-secondary" onClick={onClose}>
-          Close
-        </button>
-        <button
-          className="btn btn-outline-info"
-          onClick={() => {
-            const text = `Quotation ${q.quotationId}\n${
-              q.customer?.name
-            }\n${formatINR(q.pricing?.finalAmount)}`;
-            if (navigator.share)
-              navigator.share({ title: q.quotationId, text }).catch(() => {});
-            else navigator.clipboard?.writeText(text);
-          }}
-        >
-          Share
-        </button>
-        <button className="btn btn-outline-light" onClick={onPrint}>
-          Print / Save PDF
-        </button>
-        <button className="btn btn-warning" onClick={onEdit}>
-          Edit
-        </button>
+        <button data-modal-close className="btn btn-outline-secondary" onClick={onClose}>Close</button>
+        <button className="btn btn-outline-info" onClick={onShareHtml}><i className="bi bi-share me-1" /> Share HTML</button>
+        <button className="btn btn-outline-info" onClick={onSharePdf}><i className="bi bi-file-earmark-pdf me-1" /> Share PDF</button>
+        <button className="btn btn-outline-secondary" onClick={onDownloadHtml}><i className="bi bi-filetype-html me-1" /> Download HTML</button>
+        <button className="btn btn-outline-secondary" onClick={onDownloadPdf}><i className="bi bi-download me-1" /> Download PDF</button>
+        <button className="btn btn-warning" onClick={onEdit}>Edit</button>
       </div>
     </div>
   );
