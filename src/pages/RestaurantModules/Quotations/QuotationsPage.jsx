@@ -172,24 +172,42 @@ export default function QuotationsPage() {
     setModal("details");
   };
   const exportHtml = async () => {
+    setError("");
     try { await downloadQuotationHtml(active); }
-    catch (e) { setError(e.message || "Could not download quotation HTML."); }
+    catch (e) {
+      setError(e.message || "Could not download quotation HTML.");
+      setModal("");
+    }
   };
   const exportPdf = async () => {
+    setError("");
     try { await downloadQuotationPdf(active); }
-    catch (e) { setError(e.message || "Could not download quotation PDF."); }
+    catch (e) {
+      setError(e.message || "Could not download quotation PDF.");
+      setModal("");
+    }
   };
   const doShareHtml = async () => {
     try {
       const result = await shareQuotationHtml(active);
       if (result?.downloaded) { setNotice("HTML sharing is not supported on this browser. The HTML file was downloaded instead."); setModal("message"); }
-    } catch (e) { if (e?.name !== "AbortError") setError(e.message || "Could not share quotation HTML."); }
+    } catch (e) {
+      if (e?.name !== "AbortError") {
+        setError(e.message || "Could not share quotation HTML.");
+        setModal("");
+      }
+    }
   };
   const doSharePdf = async () => {
     try {
       const result = await shareQuotationPdf(active);
       if (result?.downloaded) { setNotice("PDF sharing is not supported on this browser. The PDF file was downloaded instead."); setModal("message"); }
-    } catch (e) { if (e?.name !== "AbortError") setError(e.message || "Could not share quotation PDF."); }
+    } catch (e) {
+      if (e?.name !== "AbortError") {
+        setError(e.message || "Could not share quotation PDF.");
+        setModal("");
+      }
+    }
   };
   return (
     <PageContainer>
@@ -368,7 +386,7 @@ export default function QuotationsPage() {
           onDownloadPdf={exportPdf}
         />
       </Modal>
-      <Modal open={modal === "message"} onClose={() => { setModal(""); setNotice(""); }} title="Quotation saved" size="sm" confirmBeforeClose={false}>
+      <Modal open={modal === "message"} onClose={() => { setModal(""); setNotice(""); }} title="Completed" size="sm" confirmBeforeClose={false}>
         <div className="text-center py-3"><div className="text-success fs-1 mb-2"><i className="bi bi-check-circle-fill" /></div><p className="mb-3">{notice}</p><button className="btn btn-warning" onClick={() => { setModal(""); setNotice(""); }}>Done</button></div>
       </Modal>
       <Modal
