@@ -1,4 +1,4 @@
-import { get, push, ref, runTransaction, update } from "firebase/database";
+import { get, onValue, push, ref, runTransaction, update } from "firebase/database";
 import { getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
 import { database, storage } from "../../../../firebase/firebaseConfig";
 import { databasePath } from "../../../../config/databasePaths";
@@ -82,7 +82,9 @@ export async function getQuotations() {
   requireDatabase();
   const snapshot = await get(ref(database, COLLECTION_PATH));
   if (!snapshot.exists()) return [];
-  const all = Object.entries(snapshot.val() || {}).map(([key, value]) => ({ key, ...value }));
+  const all = Object.entries(snapshot.val() || {})
+    .filter(([, value]) => value && typeof value === "object" && value.quotationId)
+    .map(([key, value]) => ({ key, ...value }));
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const expiredFailed = all.filter((item) => item.status === "Fail" && item.event?.date && item.event.date < todayKey);
@@ -137,6 +139,42 @@ export async function getOrderHistory() {
   return Object.entries(snapshot.val() || {})
     .map(([key, value]) => ({ key, ...value }))
     .sort((a, b) => Number(b.movedToOrderHistoryAt || b.audit?.updatedAt || 0) - Number(a.movedToOrderHistoryAt || a.audit?.updatedAt || 0));
+}
+
+function mapSnapshot(snapshot, sortField) {
+  if (!snapshot.exists()) return [];
+  return Object.entries(snapshot.val() || {})
+    .map(([key, value]) => ({ key, ...value }))
+    .sort((a, b) => Number(b[sortField] || b.audit?.updatedAt || b.audit?.createdAt || 0) - Number(a[sortField] || a.audit?.updatedAt || a.audit?.createdAt || 0));
+}
+
+// Realtime Database subscriptions keep multiple signed-in users in sync.
+export function subscribeQuotations(callback, onError = () => {}) {
+  requireDatabase();
+  return onValue(ref(database, COLLECTION_PATH), (snapshot) => {
+    const rows = mapSnapshot(snapshot, "audit.createdAt").filter((item) => item.quotationId && item.status !== "Confirm");
+    callback(rows);
+  }, onError);
+}
+
+export function subscribeOldQuotations(callback, onError = () => {}) {
+  requireDatabase();
+  return onValue(ref(database, OLD_QUOTATIONS_PATH), (snapshot) => callback(mapSnapshot(snapshot, "deletedAt")), onError);
+}
+
+export function subscribeOrderHistory(callback, onError = () => {}) {
+  requireDatabase();
+  return onValue(ref(database, ORDER_HISTORY_PATH), (snapshot) => callback(mapSnapshot(snapshot, "movedToOrderHistoryAt")), onError);
+}
+
+export async function updateOrderFeedback(key, rating, comments, user, order) {
+  requireDatabase();
+  if (!key) throw new Error("Order key is missing.");
+  const safeRating = Math.max(0, Math.min(5, Number(rating) || 0));
+  const feedback = { rating: safeRating, comments: String(comments || "").trim(), updatedAt: Date.now(), updatedBy: actor(user) };
+  const updated = { ...order, feedback, rating: safeRating, feedbackComments: feedback.comments, audit: { ...(order.audit || {}), updatedAt: feedback.updatedAt, updatedBy: actor(user) } };
+  await update(ref(database), { [`${ORDER_HISTORY_PATH}/${key}`]: updated });
+  return updated;
 }
 
 export async function createQuotation(payload, user) {

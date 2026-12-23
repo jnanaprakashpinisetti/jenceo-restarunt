@@ -41,7 +41,8 @@
     border: 0;
     background: $surface;
     color: $text;
-    text-align: left
+    text-align: left;
+    text-transform: uppercase;
 }
 
 .admin-accordion__body {

@@ -1,3 +1,4 @@
+@use "../abstracts/mixins" as *;
 @use "../abstracts/variables"as *;
 
 .admin-page {
@@ -197,7 +198,7 @@
     box-shadow: $shadow-md
 }
 
-@media(max-width:991px) {
+@include responsive(mobile) {
     .admin-page {
         padding: 14px
     }
@@ -246,7 +247,7 @@
     }
 }
 
-@media(max-width:575px) {
+@include responsive(mobile) {
     .admin-sidebar {
         flex-basis: 56px;
         width: 56px
@@ -261,7 +262,7 @@
 .admin-header__menu-toggle{display:none;width:40px;height:40px;flex:0 0 40px;border:1px solid $border;border-radius:9px;background:$surface-alt;color:$text;font-size:22px;line-height:1}
 .admin-sidebar__mobile-close{display:none}
 .admin-sidebar-backdrop{display:none}
-@media(max-width:991px){
+@include responsive(mobile){
  .admin-sidebar{position:fixed;z-index:1050;inset:0 auto 0 0;width:min(84vw,320px);height:100dvh;flex:none;padding:16px 12px;transform:translateX(-105%);transition:transform .24s ease;box-shadow:none;visibility:hidden}
  .admin-sidebar.is-open{transform:translateX(0);visibility:visible;box-shadow:$shadow-md}
  .admin-sidebar__brand{justify-content:flex-start;padding:4px 8px 18px}

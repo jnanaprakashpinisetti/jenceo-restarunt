@@ -1,62 +1,75 @@
-@use "../abstracts/variables"as *;
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixins" as *;
 
-.admin-table-wrap {
-    width: 100%;
-    overflow: auto;
-    border: 1px solid $border;
-    border-radius: 8px
+.admin-table-wrap,
+.table-responsive {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-inline: contain;
+  border: 1px solid $border;
+  border-radius: 8px;
 }
 
-.admin-table {
-    width: 100%;
-    border-collapse: collapse;
-    color: $text;
-    background: $surface;
-    font-size: 13px
-}
-
-.admin-table th {
-    background: $surface-alt;
-    color: $text;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-    text-align: left
+.admin-table,
+.table-responsive > .table {
+  width: max-content;
+  min-width: 100%;
+  margin-bottom: 0;
+  border-collapse: collapse;
+  color: $text;
+  background: $surface;
+  font-size: 13px;
 }
 
 .admin-table th,
-.admin-table td {
-    padding: 11px 13px;
-    border-bottom: 1px solid $border;
-    vertical-align: middle
+.table-responsive > .table th {
+  background: $surface-alt;
+  color: $text;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: left;
 }
 
-.admin-table tbody tr:hover {
-    background: rgba(255, 255, 255, .025)
+.admin-table th,
+.admin-table td,
+.table-responsive > .table th,
+.table-responsive > .table td {
+  padding: 11px 13px;
+  border-bottom: 1px solid $border;
+  vertical-align: middle;
 }
 
-.admin-table tbody tr:last-child td {
-    border-bottom: 0
-}
-
-.admin-table__empty {
-    text-align: center;
-    color: $text-muted;
-    padding: 28px !important
-}
-
-.admin-table__clickable {
-    cursor: pointer
-}
-
+.admin-table tbody tr:hover { background: rgba($white, .025); }
+.admin-table tbody tr:last-child td { border-bottom: 0; }
+.admin-table__empty { text-align: center; color: $text-muted; padding: 28px !important; }
+.admin-table__clickable { cursor: pointer; }
 .admin-pagination {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 12px
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.admin-table__sort {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:hover { color: $primary; }
 }
 
-.admin-table__sort{padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;text-align:left;cursor:pointer}
-.admin-table__sort:hover{color:var(--bs-primary)}
+@include responsive(mobile) {
+  .table-responsive { max-width: 100%; }
+  .table-responsive > .table { min-width: 720px; }
+  .table-responsive .table-sm { min-width: 620px; }
+}

@@ -11,6 +11,7 @@ import QuotationDetails from "./components/QuotationDetails";
 import {
   createQuotation,
   getQuotations,
+  subscribeQuotations,
   moveQuotationToOld,
   updateQuotation,
 } from "./services/quotationService";
@@ -52,15 +53,13 @@ export default function QuotationsPage() {
     }
   }, []);
   useEffect(() => {
+    let active = true;
     refresh();
+    const unsubscribe = subscribeQuotations((nextRows) => {
+      if (active) { setRows(nextRows); setLoading(false); }
+    }, (e) => { if (active) setError(e.message || "Live quotation updates are unavailable."); });
+    return () => { active = false; unsubscribe?.(); };
   }, [refresh]);
-  // Re-check expired failed quotations while this page remains open.
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      getQuotations().then(setRows).catch((e) => setError(e.message || "Unable to refresh quotations."));
-    }, 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
   const dateCounts = useMemo(() => {
     const today = localDate();
     const tomorrowDate = new Date();
@@ -94,8 +93,12 @@ export default function QuotationsPage() {
       const matchesSearch = haystack.includes(search.toLowerCase());
       const matchesStatus = status === "All Status" || q.status === status;
       const date = q.event?.date || "";
+      const reminderDate = q.reminder?.date || "";
       const matchesDate =
         dateFilter === "All Dates" ||
+        (dateFilter === "Reminder Today" && reminderDate === today) ||
+        (dateFilter === "Reminder Upcoming" && reminderDate > today) ||
+        (dateFilter === "No Reminder" && !reminderDate) ||
         (dateFilter === "Overdue" &&
           date < today &&
           !["Confirm", "Fail"].includes(q.status)) ||
@@ -190,7 +193,7 @@ export default function QuotationsPage() {
   const doShareHtml = async () => {
     try {
       const result = await shareQuotationHtml(active);
-      if (result?.downloaded) { setNotice("HTML sharing is not supported on this browser. The HTML file was downloaded instead."); setModal("message"); }
+      if (result?.downloaded) { setNotice("The HTML file was downloaded. If the share sheet did not open, attach the downloaded file in WhatsApp."); setModal("message"); }
     } catch (e) {
       if (e?.name !== "AbortError") {
         setError(e.message || "Could not share quotation HTML.");
@@ -201,7 +204,7 @@ export default function QuotationsPage() {
   const doSharePdf = async () => {
     try {
       const result = await shareQuotationPdf(active);
-      if (result?.downloaded) { setNotice("PDF sharing is not supported on this browser. The PDF file was downloaded instead."); setModal("message"); }
+      if (result?.downloaded) { setNotice("The PDF file was downloaded. If the share sheet did not open, attach the downloaded file in WhatsApp."); setModal("message"); }
     } catch (e) {
       if (e?.name !== "AbortError") {
         setError(e.message || "Could not share quotation PDF.");
@@ -278,6 +281,9 @@ export default function QuotationsPage() {
             <option>Today</option>
             <option>Tomorrow</option>
             <option>Upcoming</option>
+            <option>Reminder Today</option>
+            <option>Reminder Upcoming</option>
+            <option>No Reminder</option>
           </select>
           <select
             className="form-select"

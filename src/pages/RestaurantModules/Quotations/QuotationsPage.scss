@@ -1,3 +1,4 @@
+@use "../../../styles/abstracts/mixins" as *;
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600&display=swap");
 
 .quotation-page {
@@ -253,7 +254,10 @@
 }
 
 .quote-accordion__panel {
-    padding: .8rem 1rem 1rem
+    padding: .8rem 1rem 1rem;
+    @include responsive(mobile) {
+        padding: .5rem;
+    }
 }
 
 .quote-subcategory {
@@ -266,9 +270,10 @@
 }
 
 .quote-subcategory h4 {
-    font-size: .92rem;
+    font-size: 1rem;
     color: #f2c63e;
-    margin: 0 0 .65rem
+    margin: 0 0 .65rem;
+    text-transform: uppercase;
 }
 
 .quote-item-grid {
@@ -330,7 +335,10 @@
     background: var(--admin-surface, #24313d);
     border: 1px solid var(--admin-border, rgba(255, 255, 255, .12));
     border-radius: .6rem;
-    padding: 1rem
+    padding: 1rem;
+    @include responsive(mobile) {
+        padding: .5rem;;
+    }
 }
 
 .quote-detail-card h4 {
@@ -367,7 +375,8 @@
     flex-direction: column;
     padding: .65rem;
     background: rgba(255, 255, 255, .035);
-    border-radius: .4rem
+    border-radius: .4rem;
+    align-items: center;
 }
 
 .quote-detail-item span {
@@ -400,7 +409,7 @@
     color: var(--admin-text, #e8edf3)
 }
 
-@media(max-width:900px) {
+@include responsive(mobile) {
     .quote-filters {
         grid-template-columns: repeat(2, minmax(0, 1fr))
     }
@@ -410,7 +419,7 @@
     }
 }
 
-@media(max-width:575px) {
+@include responsive(mobile) {
     .quote-toolbar {
         align-items: flex-start;
         flex-direction: column
@@ -447,8 +456,8 @@
 /* Food catalogue cards: image first, then bilingual dish labels. */
 .quote-food-card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-  gap: .85rem;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: .5rem;
 }
 .quote-food-card {
   position: relative;
@@ -469,7 +478,7 @@
   transition: border-color .15s ease, transform .15s ease, background .15s ease;
 }
 .quote-food-card:hover { border-color: #f4c229; transform: translateY(-2px); }
-.quote-food-card.is-selected { border: 2px solid #f4c229; background: rgba(244,194,41,.12); }
+.quote-food-card.is-selected { border: 1px solid #f4c229; background: rgba(244,194,41,.12); }
 .quote-food-card input { position: absolute; opacity: 0; pointer-events: none; }
 .quote-food-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; background: #263541; }
 .quote-food-card__name { font-size: .9rem; font-weight: 600; line-height: 1.25; }
@@ -479,9 +488,9 @@
 .quote-comment-entry:last-child { border-bottom: 0; }
 .quote-comment-entry textarea:disabled { opacity: .78; background: rgba(255,255,255,.06); color: var(--admin-text, #e8edf3); }
 .quote-action-btn { width: 34px; height: 34px; display: inline-grid; place-items: center; padding: 0; }
-@media(max-width:575px) { .quote-food-card-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@include responsive(mobile) { .quote-food-card-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 
-.quote-detail-item img { width:100%; height:100px; object-fit:cover; border-radius:.4rem; margin-bottom:.45rem; }
+.quote-detail-item img { width:100%; height:80px; object-fit:cover; border-radius:.4rem; margin-bottom:.45rem; }
 .quote-detail-item { height:100%; }
 
 .quote-action-btn { border:0 !important; background:transparent !important; box-shadow:none !important; font-size:1.05rem; }
