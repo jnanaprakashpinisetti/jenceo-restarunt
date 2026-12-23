@@ -1,0 +1,251 @@
+@import url("https://fonts.googleapis.com/css2?family=Ramabhadra&display=swap");
+
+.food-menu-page {
+    min-width: 0;
+    color: var(--admin-text, #e8edf3);
+}
+
+.food-menu-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1rem 0;
+    color: var(--text-muted, #9aa4ad);
+}
+
+.food-menu-toolbar .form-control {
+    max-width: 440px;
+}
+
+.food-menu-tabs {
+    margin: 1rem 0 1.2rem;
+    padding: .8rem;
+    border-radius: 12px;
+    background: #263640;
+}
+
+.food-menu-tabs .admin-tabs {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(110px, 1fr));
+    gap: 4px;
+    overflow-x: auto;
+    border: 0;
+}
+
+.food-menu-tabs .admin-tab {
+    min-height: 52px;
+    border: 1px solid #d7d0b8;
+    border-radius: 6px;
+    padding: .65rem .8rem;
+    background: #fff6d9;
+    color: #a66a18;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.food-menu-tabs .admin-tab.is-active {
+    background: #f1d5a1;
+    color: #9d5f0d;
+    border-color: #f1d5a1;
+    box-shadow: inset 0 -3px 0 rgba(153, 91, 10, .12);
+}
+
+.food-menu-category-content {
+    display: grid;
+    gap: 1.3rem;
+}
+
+.food-menu-subcategory {
+    margin: .25rem 0 1.25rem;
+}
+
+.food-menu-subcategory h3 {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    margin: 0 0 .8rem;
+    color: #e7edf3;
+    font-size: 1.45rem;
+    font-weight: 600;
+}
+
+.food-menu-subcategory__telugu {
+    font-family: "Ramabhadra", "Noto Sans Telugu", sans-serif;
+    color: #c2cbd1;
+    font-size: .95rem;
+    font-weight: 400;
+}
+
+.food-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 1rem;
+}
+
+.food-menu-card {
+    border: 1px solid #3b4c58;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #1d2b35;
+    color: #e8edf2;
+    text-align: center;
+    padding: 0;
+    transition: transform .18s ease, border-color .18s ease;
+}
+
+.food-menu-card:hover,
+.food-menu-card:focus-visible {
+    transform: translateY(-2px);
+    border-color: #e9bd42;
+    outline: none;
+}
+
+.food-menu-card__image {
+    height: 145px;
+    background: #17232c;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    color: #84909b;
+}
+
+.food-menu-card__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.food-menu-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    padding: .55rem .75rem .7rem;
+}
+
+.food-menu-card__body strong {
+    font-size: .95rem;
+    color: #eaf0f4;
+}
+
+.food-menu-card__telugu {
+    font-family: "Ramabhadra", "Noto Sans Telugu", sans-serif;
+    color: #e8c44e;
+    font-size: .9rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.food-menu-count {
+    color: #eac34b;
+    margin-left: .5rem;
+    font-family: inherit;
+    font-size: inherit;
+}
+
+.food-menu-form__preview {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--text-muted, #9aa4ad);
+    font-size: .85rem;
+}
+
+.food-menu-form__preview img {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    background: #17232c;
+    border-radius: 8px;
+    border: 1px solid var(--border-color, #414950);
+}
+
+.food-menu-detail {
+    display: grid;
+    grid-template-columns: minmax(120px, 180px) 1fr;
+    gap: 1rem;
+    align-items: start;
+}
+
+.food-menu-detail>img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    background: #17232c;
+    border-radius: 10px;
+}
+
+.food-menu-detail h3 {
+    margin: .6rem 0 .2rem;
+}
+
+.food-menu-detail dl {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: .35rem .5rem;
+    margin: 1rem 0 0;
+    font-size: .9rem;
+}
+
+.food-menu-detail dt {
+    color: #929da7;
+}
+
+.food-menu-detail dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.food-menu-error {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .75rem 1rem;
+    margin: .75rem 0;
+    border: 1px solid rgba(255, 100, 100, .4);
+    border-radius: 8px;
+    color: #ff9292;
+    background: rgba(190, 45, 45, .1);
+}
+
+.food-menu-error button {
+    color: inherit;
+    background: transparent;
+    border: 0;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+@media(max-width:900px) {
+    .food-menu-tabs .admin-tabs {
+        grid-template-columns: repeat(4, minmax(120px, 1fr));
+    }
+}
+
+@media(max-width:600px) {
+    .food-menu-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .food-menu-toolbar .form-control {
+        max-width: none;
+    }
+
+    .food-menu-detail {
+        grid-template-columns: 1fr;
+    }
+
+    .food-menu-detail>img {
+        max-width: 220px;
+    }
+
+    .food-menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .65rem;
+    }
+
+    .food-menu-card__image {
+        height: 115px;
+    }
+}

@@ -483,3 +483,13 @@
 
 .quote-detail-item img { width:100%; height:100px; object-fit:cover; border-radius:.4rem; margin-bottom:.45rem; }
 .quote-detail-item { height:100%; }
+
+.quote-action-btn { border:0 !important; background:transparent !important; box-shadow:none !important; font-size:1.05rem; }
+.quote-action-btn--view { color:#55c8ef !important; }
+.quote-action-btn--edit { color:#f1c34e !important; }
+.quote-action-btn--delete { color:#f07878 !important; }
+.quote-action-btn:hover { transform:translateY(-1px); filter:brightness(1.2); }
+
+.quote-inline-message { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.7rem 1rem; border:1px solid currentColor; border-radius:8px; margin:.75rem 0; font-size:.9rem; }
+.quote-inline-message--error { color:#ff9292; background:rgba(190,45,45,.1); border-color:rgba(255,100,100,.35); }
+.quote-inline-message button { border:0; background:transparent; color:inherit; font-size:1.25rem; line-height:1; }

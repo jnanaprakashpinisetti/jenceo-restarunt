@@ -177,3 +177,27 @@
 @media (max-width: 767px) {
     .admin-form-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Shared global styling for native Bootstrap form controls across all modules. */
+.form-control,
+.form-select {
+    min-height: 42px;
+    color: $text;
+    background-color: $modal-input;
+    border-color: $modal-border;
+    border-radius: 6px;
+    font: inherit;
+}
+.form-control::placeholder { color: color.adjust($text-muted, $lightness: -3%); opacity: 1; }
+.form-control:focus,
+.form-select:focus {
+    color: $text;
+    background-color: $modal-input;
+    border-color: $primary;
+    box-shadow: 0 0 0 .16rem rgba($primary, .16);
+}
+.form-control:disabled, .form-control[readonly], .form-select:disabled {
+    color: $text-muted; background-color: color.adjust($modal-input, $lightness: 3%);
+}
+.form-control[type="file"] { padding: .48rem .7rem; }

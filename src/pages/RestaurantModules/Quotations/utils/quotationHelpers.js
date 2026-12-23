@@ -1,4 +1,4 @@
-export const formatINR = (value) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(value) || 0);
+export const formatINR = (value) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value) || 0);
 
 export const calculatePricing = ({
   totalPlates = 0,
@@ -38,10 +38,24 @@ export const validateQuotation = (form) => {
   if (!/^[6-9]\d{9}$/.test(String(form.customer?.mobile || "").replace(/\D/g, ""))) errors.mobile = "Enter a valid 10-digit Indian mobile number.";
   if (!form.customer?.location?.trim()) errors.location = "Location is required.";
   if (!form.event?.date) errors.eventDate = "Event date is required.";
+  else {
+    const bounds = getEventDateBounds();
+    if (form.event.date < bounds.min || form.event.date > bounds.max) {
+      errors.eventDate = "Choose an event date from 7 days ago through 1 year and 10 days ahead.";
+    }
+  }
   if (!form.items?.length) errors.items = "Select at least one food item.";
   if (!(Number(form.pricing?.totalPlates) > 0)) errors.totalPlates = "Total plates must be greater than zero.";
   if (Number(form.pricing?.pricePerPlate) < 0) errors.pricePerPlate = "Price cannot be negative.";
   if (Number(form.pricing?.discount) > Number(form.pricing?.totalAmount) + Number(form.pricing?.transportCharges || 0) + Number(form.pricing?.otherCharges || 0)) errors.discount = "Discount exceeds the amount.";
   if (!form.status) errors.status = "Select a status.";
   return errors;
+};
+
+export const getEventDateBounds = (today = new Date()) => {
+  const min = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  min.setDate(min.getDate() - 7);
+  const max = new Date(today.getFullYear() + 1, today.getMonth(), today.getDate());
+  max.setDate(max.getDate() + 10);
+  return { min: localDate(min), max: localDate(max) };
 };

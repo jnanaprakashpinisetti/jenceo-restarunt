@@ -53,6 +53,16 @@ export const NAVIGATION = [
     "icon": "bi-bag-check",
     "children": [
       {
+        "id": "food-menu",
+        "label": "Food Menu",
+        "path": "/sales/food-menu",
+        "icon": "bi-journal-richtext",
+        "purpose": "Maintain the live food catalogue used by quotations and menu displays.",
+        "pageKey": "food-menu",
+        "pageComponent": "FoodMenuPage.jsx",
+        "pageFolder": "FoodMenu"
+      },
+      {
         "id": "biriyani-orders",
         "label": "Biriyani",
         "path": "/sales/orders/biriyani",

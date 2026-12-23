@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import QuotationItemsAccordion from "./QuotationItemsAccordion";
-import { calculatePricing, formatINR, validateQuotation } from "../utils/quotationHelpers";
+import { calculatePricing, formatINR, validateQuotation, getEventDateBounds } from "../utils/quotationHelpers";
 
 const emptyForm = () => ({
   customer: { name: "", mobile: "", location: "" },
@@ -28,6 +28,8 @@ export default function QuotationForm({ initialValue, onSave, onCancel, saving =
     };
   });
   const [errors, setErrors] = useState({});
+  const [receiptFile, setReceiptFile] = useState(null);
+  const dateBounds = getEventDateBounds();
   const pricing = useMemo(() => calculatePricing(form.pricing), [form.pricing]);
   const setSection = (section, key, value) => setForm((current) => ({
     ...current, [section]: { ...current[section], [key]: value },
@@ -42,7 +44,14 @@ export default function QuotationForm({ initialValue, onSave, onCancel, saving =
     const validation = validateQuotation(next);
     setErrors(validation);
     if (Object.keys(validation).length) return;
-    onSave(next);
+    if (next.status === "Confirm") {
+      if (!String(next.pricing.advancePayment ?? "").trim()) validation.advancePayment = "Advance amount is required.";
+      if (!next.paymentThrough) validation.paymentThrough = "Select Cash or UPI.";
+      if (!receiptFile) validation.receiptFile = "Receipt upload is required.";
+      setErrors(validation);
+      if (Object.keys(validation).length) return;
+    }
+    onSave({ ...next, receiptFile });
   };
   const field = (label, value, onChange, { required = false, error = "", inputProps = {} } = {}) => (
     <label className="form-label quote-field">
@@ -64,7 +73,7 @@ export default function QuotationForm({ initialValue, onSave, onCancel, saving =
           <div className="col-md-6">{field("Mobile Number", form.customer.mobile, (v) => setSection("customer", "mobile", v), { required: true, error: errors.mobile, inputProps: { type: "tel", maxLength: 10, placeholder: "10-digit mobile number" } })}</div>
           <div className="col-md-6">{field("Location", form.customer.location, (v) => setSection("customer", "location", v), { required: true, error: errors.location })}</div>
           <div className="col-md-6">{field("Event Name", form.event.name, (v) => setSection("event", "name", v))}</div>
-          <div className="col-md-6">{field("Event Date", form.event.date, (v) => setSection("event", "date", v), { required: true, error: errors.eventDate, inputProps: { type: "date" } })}</div>
+          <div className="col-md-6">{field("Event Date", form.event.date, (v) => setSection("event", "date", v), { required: true, error: errors.eventDate, inputProps: { type: "date", min: dateBounds.min, max: dateBounds.max } })}</div>
           <div className="col-md-6">{field("Through", form.through.through, (v) => setSection("through", "through", v))}</div>
         </div>
       </div>
@@ -90,8 +99,19 @@ export default function QuotationForm({ initialValue, onSave, onCancel, saving =
           <div className="col-sm-6"><label className="form-label quote-field">Final Amount<input className="form-control quote-final-amount" readOnly value={formatINR(pricing.finalAmount)} /></label></div>
           <div className="col-sm-6"><label className="form-label quote-field">Status<select className="form-select mt-1" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option>Enquiry</option><option>Pending</option><option>Confirm</option><option>Fail</option></select>{errors.status && <small className="text-danger">{errors.status}</small>}</label></div>
           {form.status === "Confirm" && <>
-            <div className="col-sm-6">{field("Advance Payment (₹)", form.pricing.advancePayment, numeric4("pricing", "advancePayment"), { inputProps: { type: "text", inputMode: "numeric", maxLength: 4, placeholder: "Maximum 4 digits" } })}</div>
+            <div className="col-sm-6">{field("Advance (₹)", form.pricing.advancePayment, (value) => setSection("pricing", "advancePayment", String(value).replace(/\D/g, "").slice(0, 6)), { required: true, error: errors.advancePayment, inputProps: { type: "text", inputMode: "numeric", maxLength: 6, placeholder: "Maximum 6 digits" } })}</div>
             <div className="col-sm-6"><label className="form-label quote-field">Balance Amount<input className="form-control quote-final-amount" readOnly value={formatINR(pricing.balance)} /></label></div>
+            <div className="col-sm-6"><label className="form-label quote-field">Through (Payment Method) <span className="text-danger">*</span>
+              <select className={`form-select mt-1 ${errors.paymentThrough ? "is-invalid" : ""}`} value={form.paymentThrough || ""} onChange={(event) => setForm({ ...form, paymentThrough: event.target.value })}>
+                <option value="">Select payment method</option><option value="Cash">Cash</option><option value="UPI">UPI</option>
+              </select>{errors.paymentThrough && <small className="text-danger">{errors.paymentThrough}</small>}
+            </label></div>
+            <div className="col-sm-6"><label className="form-label quote-field">Upload Receipt <span className="text-danger">*</span>
+              <input className={`form-control ${errors.receiptFile ? "is-invalid" : ""}`} type="file" accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf" onChange={(event) => setReceiptFile(event.target.files?.[0] || null)} />
+              <small className="text-muted">JPG / PDF, maximum 100 KB. JPG images are compressed automatically.</small>
+              {receiptFile && <small className="d-block text-info">{receiptFile.name} · {(receiptFile.size / 1024).toFixed(1)} KB</small>}
+              {errors.receiptFile && <small className="text-danger">{errors.receiptFile}</small>}
+            </label></div>
           </>}
         </div>
       </div>
@@ -119,7 +139,7 @@ export default function QuotationForm({ initialValue, onSave, onCancel, saving =
         </div>
       </div>
       <div className="d-flex justify-content-end gap-2 pt-3">
-        <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>
+        <button type="button" data-modal-close className="btn btn-outline-secondary">Cancel</button>
         <button className="btn btn-warning" disabled={saving}>{saving ? "Saving…" : initialValue?.key ? "Update Quotation" : "Save Quotation"}</button>
       </div>
     </form>

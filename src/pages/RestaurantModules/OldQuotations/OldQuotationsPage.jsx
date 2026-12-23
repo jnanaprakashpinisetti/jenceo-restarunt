@@ -43,12 +43,18 @@ export default function OldQuotationsPage() {
     </div>
     <Modal open={Boolean(selected)} title={`Archived quotation · ${selected?.quotationId || ""}`} onClose={() => setSelected(null)} size="lg" closeOnBackdrop={false} closeOnEscape={false}>
       {selected && <div className="old-quotation-detail">
-        <div className="row g-3"><div className="col-md-6"><strong>Customer</strong><p>{selected.customer?.name || "—"}<br />{selected.customer?.mobile || "—"}<br />{selected.customer?.location || "—"}</p></div>
-        <div className="col-md-6"><strong>Event</strong><p>{selected.event?.name || "—"}<br />{formatDisplayDate(selected.event?.date)}</p></div>
-        <div className="col-md-6"><strong>Final amount</strong><p>{formatINR(selected.pricing?.finalAmount)}</p></div>
-        <div className="col-md-6"><strong>Deletion reason</strong><p>{selected.deletion?.reason || "—"}</p></div>
-        <div className="col-12"><strong>Food items</strong><p>{(selected.items || []).map((item) => `${item.name?.en || ""}${item.name?.te ? ` (${item.name.te})` : ""}`).join(", ") || "—"}</p></div></div>
-        <div className="d-flex justify-content-end"><button className="btn btn-outline-secondary" onClick={() => setSelected(null)}>Close</button></div>
+        <div className="old-quotation-summary-grid">
+          <section><span>Customer</span><strong>{selected.customer?.name || "—"}</strong><small>{selected.customer?.mobile || "—"}</small><small>{selected.customer?.location || "—"}</small></section>
+          <section><span>Event</span><strong>{selected.event?.name || "—"}</strong><small>{formatDisplayDate(selected.event?.date)}</small></section>
+          <section><span>Quotation</span><strong>{selected.quotationId || "—"}</strong><small>{selected.status || "—"}</small><small>Through: {selected.through?.through || selected.through || "—"}</small></section>
+          <section><span>Archived</span><strong>{selected.deletion?.by?.name || selected.deletedBy?.name || "—"}</strong><small>{selected.deletion?.at ? new Date(selected.deletion.at).toLocaleString("en-IN") : "—"}</small></section>
+        </div>
+        <h3 className="old-quotation-section-title">Food items</h3>
+        <div className="table-responsive"><table className="table table-dark table-bordered align-middle old-quotation-items-table"><thead><tr><th>#</th><th>Item</th><th>Telugu</th><th>Quantity</th></tr></thead><tbody>{(selected.items || []).map((item, index) => <tr key={item.itemId || `${item.name?.en}-${index}`}><td>{index + 1}</td><td>{item.name?.en || "—"}</td><td className="old-quotation-telugu">{item.name?.te || "—"}</td><td>{item.quantity || item.qty || "—"}</td></tr>)}{!selected.items?.length && <tr><td colSpan="4" className="text-center">No food items saved.</td></tr>}</tbody></table></div>
+        <h3 className="old-quotation-section-title">Pricing breakdown</h3>
+        <div className="table-responsive"><table className="table table-dark table-sm table-bordered old-quotation-pricing-table"><tbody><tr><th>Total Plates</th><td>{selected.pricing?.totalPlates || "—"}</td><th>Price per Plate</th><td>{formatINR(selected.pricing?.pricePerPlate)}</td></tr><tr><th>Total Amount</th><td>{formatINR(selected.pricing?.totalAmount)}</td><th>Discount</th><td>{formatINR(selected.pricing?.discount)}</td></tr><tr><th>Transport Charges</th><td>{formatINR(selected.pricing?.transportCharges)}</td><th>Other Charges</th><td>{formatINR(selected.pricing?.otherCharges)}</td></tr><tr><th>Final Amount</th><td colSpan="3"><strong className="old-quotation-final-amount">{formatINR(selected.pricing?.finalAmount)}</strong></td></tr></tbody></table></div>
+        <div className="old-quotation-reason-panel"><strong>Archive reason</strong><p>{selected.deletion?.reason || "—"}</p>{selected.comments && <><strong>Original comments</strong><p>{selected.comments}</p></>}</div>
+        <div className="d-flex justify-content-end"><button data-modal-close className="btn btn-outline-secondary">Close</button></div>
       </div>}
     </Modal>
   </PageContainer>;

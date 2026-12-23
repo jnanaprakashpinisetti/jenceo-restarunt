@@ -15,7 +15,12 @@ export default function DataTable({
   pagination = true,
   sortable = true,
 }) {
-  const [sort, setSort] = useState({ key: "", direction: "asc" });
+  const [sort, setSort] = useState(() => {
+    const dateColumn = columns.find((column) =>
+      /date|created|updated|timestamp|time/i.test(`${column.key || ""} ${column.header || ""}`)
+    );
+    return dateColumn ? { key: dateColumn.key, direction: "desc" } : { key: "", direction: "asc" };
+  });
   const [page, setPage] = useState(1);
   const sortedData = useMemo(() => {
     if (!sort.key) return data;
