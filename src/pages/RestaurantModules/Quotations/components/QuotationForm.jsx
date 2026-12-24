@@ -67,7 +67,7 @@ export default function QuotationForm({ initialValue, onSave, onCancel, saving =
   return (
     <form onSubmit={submit} className="quotation-form">
       <div className="quote-form-section">
-        <h3>Customer & event information</h3>
+        <h3>Customer & Event Information</h3>
         <div className="row g-3">
           <div className="col-md-6">{field("Customer Name", form.customer.name, (v) => setSection("customer", "name", v), { required: true, error: errors.name })}</div>
           <div className="col-md-6">{field("Mobile Number", form.customer.mobile, (v) => setSection("customer", "mobile", v), { required: true, error: errors.mobile, inputProps: { type: "tel", maxLength: 10, placeholder: "10-digit mobile number" } })}</div>
@@ -88,15 +88,15 @@ export default function QuotationForm({ initialValue, onSave, onCancel, saving =
       </div>}
 
       <div className="quote-form-section">
-        <h3>Pricing & quotation status</h3>
+        <h3>Pricing & Quotation status</h3>
         <div className="row g-3">
           <div className="col-sm-6">{field("Total Plates", form.pricing.totalPlates, numeric4("pricing", "totalPlates"), { required: true, error: errors.totalPlates, inputProps: { type: "text", inputMode: "numeric", maxLength: 4, placeholder: "Maximum 4 digits" } })}</div>
           <div className="col-sm-6">{field("Price per plate (₹)", form.pricing.pricePerPlate, numeric4("pricing", "pricePerPlate"), { required: true, error: errors.pricePerPlate, inputProps: { type: "text", inputMode: "numeric", maxLength: 4, placeholder: "Maximum 4 digits" } })}</div>
-          <div className="col-sm-6"><label className="form-label quote-field">Total Amount<input className="form-control" readOnly value={formatINR(pricing.totalAmount)} /></label></div>
+          <div className="col-sm-6"><label className="form-label quote-field">Total Amount<input className="form-control" readOnly value={formatINR(pricing.totalAmount)} disabled/></label></div>
           <div className="col-sm-6">{field("Discount (₹)", form.pricing.discount, numeric4("pricing", "discount"), { error: errors.discount, inputProps: { type: "text", inputMode: "numeric", maxLength: 4, placeholder: "Maximum 4 digits" } })}</div>
           <div className="col-sm-6">{field("Transport Charges (₹)", form.pricing.transportCharges, numeric4("pricing", "transportCharges"), { inputProps: { type: "text", inputMode: "numeric", maxLength: 4, placeholder: "Maximum 4 digits" } })}</div>
           <div className="col-sm-6">{field("Other Charges (₹)", form.pricing.otherCharges, numeric4("pricing", "otherCharges"), { inputProps: { type: "text", inputMode: "numeric", maxLength: 4, placeholder: "Maximum 4 digits" } })}</div>
-          <div className="col-sm-6"><label className="form-label quote-field">Final Amount<input className="form-control quote-final-amount" readOnly value={formatINR(pricing.finalAmount)} /></label></div>
+          <div className="col-sm-6"><label className="form-label quote-field">Final Amount<input className="form-control quote-final-amount" readOnly value={formatINR(pricing.finalAmount)} disabled/></label></div>
           <div className="col-sm-6"><label className="form-label quote-field">Status<select className="form-select mt-1" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option>Enquiry</option><option>Pending</option><option>Confirm</option><option>Fail</option></select>{errors.status && <small className="text-danger">{errors.status}</small>}</label></div>
           {form.status === "Confirm" && <>
             <div className="col-sm-6">{field("Advance (₹)", form.pricing.advancePayment, (value) => setSection("pricing", "advancePayment", String(value).replace(/\D/g, "").slice(0, 6)), { required: true, error: errors.advancePayment, inputProps: { type: "text", inputMode: "numeric", maxLength: 6, placeholder: "Maximum 6 digits" } })}</div>
