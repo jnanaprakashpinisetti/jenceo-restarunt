@@ -47,7 +47,7 @@ export default function QuotationItemsAccordion({ selectedItems = [], onChange, 
 
   if (loading) return <section className="quote-catalogue"><p className="text-muted mb-0">Loading live food menu…</p></section>;
   if (loadError) return <section className="quote-catalogue"><p className="text-danger mb-0">{loadError}</p></section>;
-  if (!categories.length) return <section className="quote-catalogue"><h3 className="h6">Food catalogue</h3><p className="text-muted mb-0">No food menu items are available yet. Add items from Sales & Orders → Food Menu.</p></section>;
+  if (!categories.length) return <section className="quote-catalogue"><h3 className="h6">Food Catalogue</h3><p className="text-muted mb-0 text-warning">No food menu items are available yet. Add items from Sales & Orders → Food Menu.</p></section>;
 
   return <section className="quote-catalogue">
     <div className="d-flex justify-content-between align-items-center mb-3"><div><h3 className="h6 mb-1">Food catalogue</h3><small className="text-muted">Live menu from Firebase. Select multiple dishes across categories.</small></div><span className="badge text-bg-warning">{selectedItems.length} selected</span></div>

@@ -218,7 +218,7 @@ export default function QuotationsPage() {
       <div className="quotation-page">
         <div className="quote-toolbar justify-content-center">
           
-          <button className="btn btn-warning btn-lg" onClick={openNew}>
+          <button className="btn btn-warning btn-lg rounded-5" onClick={openNew}>
             ＋ New Quotation
           </button>
         </div>
